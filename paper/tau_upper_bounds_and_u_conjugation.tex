@@ -1,0 +1,341 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\code}[1]{\texttt{\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\zmax}{z_{\max}}
+
+\title{Elementary $o(2^\tau)$ Integer-Root Bounds, a Global Discrete Maximum Principle, and Constructive $U$-Conjugation $2^m$ Annihilators for Smale's 4th Problem (with Lean~4 Formalization)}
+
+\author{0xOsprey}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a constant-free, division-free straight-line program (SLP) $P$ of length $\tau$ over $\{+, -, \times\}$ starting from $\{1, x\}$ computing a nonzero polynomial $f \in \Z[x]$, let $z_{\Z}(f)$ denote its number of distinct integer roots and $\zmax(\tau) := \max_{\tau(f) \le \tau,\, f \neq 0} z_{\Z}(f)$. Establishing an unconditional exponential-base upper bound $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ ($\varepsilon > 0$) for Smale's 4th Problem (\code{IIS-O-1205}) remains open; even the known $2^{(1-o(1))\tau}$ bounds rely on heavy real fewnomial theory (Risler~1985; our companion paper \code{iis:2611.00175}) or $p$-adic analysis (Rojas~2002/2003).
+
+We prove and completely machine-verify in Lean~4.36.0 ($5{,}952$ lines across five new modules, $152$ theorems and lemmas, zero \code{sorryAx}, zero \code{native\_decide}, and strictly the three standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}) four structural upper-bound advances together with machine-verified counterexamples to two lemmas in Rojas's preprint \code{arXiv:math/0110327v3}:
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+  \item \textbf{Pure-Squaring Collapse \& Unconditional Elementary $o(2^\tau)$ Bound (Lean~4: \code{slp\_pure\_squaring\_collapse\_deg}, \code{slp\_intRootCount\_o\_two\_pow}):} Using the pure-$\N$ potential $N(D_1, D_2) = D_1^5 \cdot (\max(2D_2, D_1))^2$, every SLP satisfies $(\deg f)^7 \le 2^{7\tau - 2|B|}$ ($\beta = 2/7$), where $|B|$ counts non-(top-degree pure-squaring) gates. Balancing this against a multi-segment Cauchy gap-dominance theorem over $(\Z[x])[T]$ proves unconditionally for every $\tau \in \N$ and every nonzero $P : \code{SLP}\;\tau$ that
+  \[
+    \tau \cdot z_{\Z}(P)^{28} \;\le\; 2^{40} \cdot 2^{28\tau}
+    \qquad \left(\zmax(\tau) \;\le\; 2^{10/7} \cdot \frac{2^\tau}{\tau^{1/28}} \;=\; o(2^\tau)\right),
+  \]
+  using \emph{zero} real analysis, \emph{zero} Khovanskii/Pfaffian theory, and \emph{zero} $p$-adic machinery.
+  \item \textbf{Global-$\Z$ Discrete Maximum Principle \& Wronskian Power Elimination (Lean~4: \code{nonlinearPowerSpine\_intRootCount\_le}, \code{oddLinearSpine\_intRootCount\_le\_three}, \code{real\_roots\_pow\_add\_le}, \code{one\_add\_block\_preimage\_le\_six}):} Comparing two integer roots via the power-difference maximum cancels arbitrary integer constants $M_r \in \Z$ identically, proving $z_{\Z}(y_k) \le 5 \cdot 2^{k-2}$ ($k \ge 2$) for arbitrary-exponent nonlinearly-coupled power-spines (including width-$2$ H\'enon maps with $|c_r| \le 2$ and quadratic-coupled spines that \emph{exceed} $2^k$ over $\R$), and $z_{\Z}(y_k) \le 3$ for all odd-exponent linear spines. Over $\R$ and $\Z$, exact Wronskian elimination proves $z_{\R}(u^M \pm v^N) \le 2(\deg u + \deg v)$ independent of $M, N$, and $\max_t z_{\R}(Q - t) \le 6$ for every $1$-addition block $Q(y) = c_0 y^p(y^q+c)^r$, yielding $z_{\R}(f) \le 2^{(2/3)\tau}$ for width-$1$ compositions.
+  \item \textbf{Constructive $U$-Conjugation $2^m$ Parallel Logistic Theorem \& $\Q$-to-$\Z_2$ Bautin Lift (Lean~4: \code{parallel\_logistic\_monic\_annihilator}, \code{depth3\_universal\_order6\_annihilator}, \code{depth4\_F3\_order6\_annihilator}, \code{bautin\_taylor\_domination}):} Over any commutative differential ring $(R, V)$, conjugating by $U = \prod (1 - w_r)$ yields explicit \emph{monic} ($D_0 = 1$) factored differential annihilators with zero denominator blowup. For arbitrary fan-in $m \ge 1$ parallel logistic gates $V(w_r) = d_r w_r(1-w_r)$, the order-$2^m$ operator $\mathcal{M}_m = \prod_{S \subseteq [m]} (V + \sum_r d_r w_r - \sum_{j \in S} d_j)$ annihilates $c_0 + \sum_r c_r w_r$ identically. Combined with our Lean-verified Legendre identity $v_2(n!) + s_2(n) = n$ and $\Q$-to-$\Z_2$ Bautin Taylor Domination theorem, this yields $w_1 \le 2^m + m$ ($m \ge 1$) over $\Q_2$---beating Khovanskii/Karpinski--Macintyre's $2^{O(m^2)}$ to $2^m$---together with closed-form $D_0 = 1$ order-$6$ operators for all Depth-$3$ circuits ($w_1(y_3) \le 8$) and Depth-$4$ $F_3 = \alpha_3 w_3$.
+  \item \textbf{Rojas Audit Counterexamples \& Exact Obstruction Map (Lean~4: \code{rojas\_bug1\_counterexample}, \code{rojas\_bug2\_counterexample}):} We formalize two explicit counterexamples to \code{arXiv:math/0110327v3} (\S 3 and Proof of \code{thm:lip}) and record analytic $2$-adic advances (Special-Fiber Pencil Theorem $\le 2^m$ over $\F_2[\tau]$, Speyer $4 \cdot 24^k$ transverse valuation bound, Binyamini-2016 $2^{2k\log_2 k + O(k)}$ single-point multiplicity bound) alongside the exact structural barrier of layer-by-layer $U$-peeling at depth $k \ge 5$ ($M_r \ge (M_{r-1})^r$ tower blowup).
+\end{enumerate}
+This paper does \textbf{not} prove $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ for all constant-free SLPs, nor does it resolve the full Shub--Smale $\tau$-conjecture ($c \ge 2$) or $\mathrm{P}$ vs $\mathrm{NP}$. Developed with AI assistance (Antigravity Harness + Gemini~4 Neon) and machine-verified in Lean~4.36.0.
+\end{abstract}
+
+\section{Introduction and Upper-Bound Landscape}
+
+In our companion papers~\code{iis:2611.00113}~\cite{Paper1}, \code{iis:2611.00175}~\cite{Paper2}, and~\code{iis:2611.00232}~\cite{Paper3} on Smale's 4th Problem (\code{IIS-O-1205}~\cite{ShubSmale1995}), we determined $\zmax(1 \dots 10) = (1,2,3,3,4,5,5,6,6,7)$, unconditionally refuted every sub-quadratic exponent $c < 2$ in Lean~4 ($\zmax(\tau) = \Omega(\tau^2/(\log^2 \tau (\log\log \tau)^2))$), and proved a Uniform $p$-Adic Barrier $\lim_{p \to \infty} \alpha_{\Q_p} = 1$ ruling out any prime-uniform proof of $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$.
+
+Turning to the upper-bound frontier on \code{IIS-O-1205}, the trivial degree bound is $z_{\Z}(P) \le \deg(P) \le 2^\tau$. Beating $2^\tau$ to $2^{(1-\varepsilon)\tau}$ for some absolute $\varepsilon > 0$ (``Moonshot~A'') remains open, and even improving $2^\tau$ to $o(2^\tau)$ previously had no machine-verified formalization. Table~\ref{tab:upper-landscape} summarizes the five new Lean-verified upper-bound modules established in this paper alongside the remaining open obstructions.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+Regime / Result & Bound Established & Mechanism & Verification \\
+\midrule
+All constant-free SLPs & $\tau \cdot z_{\Z}(P)^{28} \le 2^{40} \cdot 2^{28\tau}$ ($o(2^\tau)$) & Pure-squaring collapse ($\beta = 2/7$) + Cauchy gap dominance & \textbf{Lean~4} \\
+All SLPs, $|B|$ non-top-sq gates & $(\deg P)^7 \le 2^{7\tau - 2|B|}$ & Pure-$\N$ potential $D_1^5 \max(2D_2, D_1)^2$ & \textbf{Lean~4} \\
+Nonlinear power-spines ($\forall M_r \in \Z$) & $z_{\Z}(y_k) \le 5 \cdot 2^{k-2}$ ($k \ge 2$); $z_{\Z} \le 3$ (odd) & Global-$\Z$ Discrete Maximum Principle & \textbf{Lean~4} \\
+$1$-step power sum & $z_{\R}, z_{\Z}(u^M \pm v^N) \le 2(\deg u + \deg v)$ & Exact Wronskian elimination + Rolle & \textbf{Lean~4} \\
+Width-$1$ $1$-add blocks over $\R$ & $\max_t z_{\R}(Q-t) \le 6 \implies z_{\R} \le 2^{(2/3)\tau}$ & Explicit derivative root counting & \textbf{Lean~4} \\
+Parallel logistic fan-in $m \ge 1$ ($\Q_2$) & Order-$2^m$ monic ($D_0=1$) $\implies w_1 \le 2^m + m$ & Constructive $U$-conjugation + Bautin lift & \textbf{Lean~4} \\
+Depth-$3$ universal / Depth-$4$ $F_3$ ($\Q_2$) & Order-$6$ monic ($D_0=1$) $\implies w_1(y_3) \le 8$ & Constructive $U$-conjugation + Bernstein & \textbf{Lean~4} \\
+Regular mod-$2$ separable-log pencil & $\le 2^{\deg_\tau \det(\overline{A}+\overline{B}\tau)} \le 2^m$ in $\mathbb{D}_1^m(\C_2)$ & Frobenius-linear PID $\F_2[\tau]$ + BGR & Analytic \\
+General depth $k \ge 5$ SLPs & $z_{\Z}(\tau) \le 2^{(1-\varepsilon)\tau}$ & Blocked by $M_r \ge (M_{r-1})^r$ peeling tower & Open \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of new Lean~4.36.0 machine-verified upper bounds and analytic results on \code{IIS-O-1205}.}
+\label{tab:upper-landscape}
+\end{table}
+
+\section{Pure-Squaring Collapse and Unconditional Elementary $o(2^\tau)$ Bound}
+
+Every gate of an SLP $P : \code{SLP}\;\tau$ combines two earlier wires via $+$, $-$, or $\times$. A gate is a \emph{top-degree pure squaring} if it squares a wire already achieving the current maximum degree among all available wires. Let $B(P)$ (\code{P.nonTopSqCount}) denote the number of gates that are \emph{not} top-degree pure squarings.
+
+\begin{theorem}[Pure-Squaring Collapse; Lean~4: \code{slp\_pure\_squaring\_collapse\_deg}]
+\label{thm:collapse}
+For every $\tau \in \N$ and every constant-free straight-line program $P : \code{SLP}\;\tau$,
+\[
+  \big(\deg P.\mathrm{evalPoly}\big)^7 \;\le\; 2^{7\tau - 2 |B(P)|}
+  \qquad \left(\text{i.e., } \deg(P) \;\le\; 2^{\tau - \frac{2}{7}|B(P)|}\right).
+\]
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Track the top two wire degrees $D_1 \ge D_2 \ge 0$ along the SLP using the pure-$\N$ potential $\Phi(D_1, D_2) := D_1^5 \cdot (\max(2D_2, D_1))^2$. Initially $(D_1, D_2) = (1, 0)$ gives $\Phi = 1$. A top-degree pure squaring maps $(D_1, D_2) \mapsto (2D_1, D_1)$, multiplying $\Phi$ by $2^7$. Any non-(top-degree pure-squaring) gate either keeps $D_1$ fixed while raising $D_2 \le D_1$ (multiplying $\Phi$ by at most $4 \le 2^5$), or multiplies $D_1$ by $D_2 \le D_1$ to get $D_1' = D_1 + D_2$ with $D_2' = D_1$: writing $r = D_2/D_1 \in [0,1]$, $\Phi'/\Phi = (1+r)^5 \cdot \max(2, 1+r)^2 / \max(2r, 1)^2 \le 2^5$ identically (checked algebraically by splitting at $2D_2 \le D_1$ vs.\ $2D_2 > D_1$ using $(D_1+D_2)^5 \cdot 4 D_1^2 \le 32 D_1^5 \cdot \max(2D_2, D_1)^2$). Induction gives $\Phi \le 2^{7\tau - 2|B(P)|}$, and since $D_1^7 \le \Phi$, we obtain $(\deg P)^7 \le 2^{7\tau - 2|B(P)|}$.
+\end{proof}
+
+\begin{remark}
+Using the exact real-logarithmic potential $D_1^{1-\gamma} \max(2D_2, D_1)^\gamma$ yields $\beta = \frac{1 - \log_2(3/2)}{2 - \log_2(3/2)} \approx 0.293305$; the rational exponent $2/7 \approx 0.285714$ admits a completely elementary $\N$-arithmetic proof. Theorem~\ref{thm:collapse} reduces any SLP to a $k = |B(P)|$-step triangular power-circuit: whenever $k \ge \delta \tau$, the trivial degree bound already beats $2^\tau$ exponentially.
+\end{remark}
+
+Conversely, when $|B(P)|$ is small, the remaining $\tau - |B(P)|$ top-degree pure-squaring gates must cluster into long untapped pure-squaring chains. By extracting a valid list of $L$ such segments satisfying local gap inequalities ($g_0 \ge 2R_0 + R_1 + 5$, $g_r \ge R_{r-1} + R_r + 3$, $g_r \ge \Delta$) via a purely combinatorial demotion lemma and propagating Cauchy's root-magnitude bound backward over $(\Z[x])[T]$, we obtain:
+
+\begin{theorem}[Multi-Segment Gap Dominance \& Unconditional $o(2^\tau)$ Bound]
+\label{thm:o-two-pow}
+(\emph{Lean~4:} \code{slp\_multi\_segment\_gap\_dominance}, \code{slp\_intRootCount\_o\_two\_pow}.)
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item If $P : \code{SLP}\;\tau$ with $P.\mathrm{evalPoly} \neq 0$ admits a list $L$ of valid $\Delta$-gap untapped pure-squaring segments (\code{ValidGapSegs $\Delta$ L}), then
+  \[
+    z_{\Z}(P) \;\le\; (|L| + 3) \cdot 2^{\tau - \Delta}.
+  \]
+  \item Balancing Theorem~\ref{thm:collapse} (when $|B(P)| \ge \lfloor \log_2 \tau / 8 \rfloor$) against part~(a) (when $|B(P)| < \lfloor \log_2 \tau / 8 \rfloor$, where the pigeonhole principle plus demotion yields a valid segment list with $\Delta \ge \lfloor \tau / (24 |B(P)| + 24) \rfloor$) proves unconditionally for \emph{every} $\tau \in \N$ and \emph{every} constant-free $P : \code{SLP}\;\tau$ with $P.\mathrm{evalPoly} \neq 0$:
+  \[
+    \tau \cdot z_{\Z}(P)^{28} \;\le\; 2^{40} \cdot 2^{28\tau},
+    \qquad\text{so}\qquad
+    \zmax(\tau) \;\le\; 2^{10/7} \cdot \frac{2^\tau}{\tau^{1/28}} \;=\; o(2^\tau).
+  \]
+\end{enumerate}
+\end{theorem}
+
+To our knowledge, Theorem~\ref{thm:o-two-pow} is the first machine-verified unconditional $o(2^\tau)$ root bound for all constant-free SLPs, and the first proof requiring neither real fewnomial/Pfaffian theory nor $p$-adic analysis.
+
+\section{Global-$\Z$ Discrete Maximum Principle and Wronskian Power Elimination}
+
+Theorem~\ref{thm:collapse} focuses attention on $k$-step triangular power-circuits $y_r = y_{r-1}^{2^{A_r}} + s_r y_{j_r}^{2^{B_r}} - M_r$ with arbitrarily large exponents $A_r, B_r$ and arbitrary integer constants $M_r \in \Z$. Remarkably, over $\Z$ (unlike $\R$!), comparing two integer roots via the maximum power-difference cancels $M_r$ identically.
+
+\begin{theorem}[Global-$\Z$ Discrete Maximum Principle]
+\label{thm:dmp}
+(\emph{Lean~4:} \code{nonlinear\allowbreak PowerSpine\_intRootCount\_le}, \code{oddLinearSpine\_intRootCount\_le\_three}, \code{canonical\allowbreak PowerCircuit\_root\_mem\_three}, \code{equalExp\allowbreak CanonicalPowerCircuit\_root\_mem\_five}.)
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item Let $k \ge 1$ and consider any depth-$k$ nonlinearly-coupled power-spine
+  \[
+    y_0(x) = x, \qquad y_r(x) = y_{r-1}(x)^{2^{A_r}} + s_r \, y_{j_r}(x)^{2^{B_r}} - M_r \qquad (1 \le r \le k)
+  \]
+  with arbitrary integers $M_1, \dots, M_k \in \Z$, arbitrary exponents $A_r \ge 2$, $0 \le j_r \le r-1$ (including self-loops $j_r = r-1$), $B_r < A_{j_r + 1}$, and couplings $|s_r| \le 2$. Then $y_k \in \Z[x]$ is monic and satisfies
+  \[
+    z_{\Z}(y_1) \;\le\; 3, \qquad z_{\Z}(y_k) \;\le\; 5 \cdot 2^{k-2} \quad (\forall k \ge 2),
+  \]
+  completely independent of $A_r, B_r$, and $M_r$.
+  \item For any depth-$k$ ($k \ge 1$) odd-exponent linearly-coupled spine $y_r = y_{r-1}^{2d_r+1} - \sum_{j < r-1} c_{r,j} y_j - M_r$ with $d_r \ge 1$, coupling $\sum_j |c_{r,j}| \le 1$ (if $d_r = 1$) or $\sum_j |c_{r,j}| \le 2^{2d_r - 1} - 2$ (if $d_r \ge 2$), and arbitrary $M_r \in \Z$, we have $z_{\Z}(y_k) \le 3$ for \emph{all} $k \ge 1$.
+  \item For canonical constant-free power-circuits $y_r = y_{r-1}^{2^{A_r}} \pm v_r^{2^{B_r}}$ ($1 \le A_r$, $B_r < A_r$), every integer root lies in $\{-1, 0, 1\}$ ($z_{\Z} \le 3$); allowing equal exponents $B_r \le A_r$ (with $B_r < A_r$ when $v_r = y_{r-1}$), every integer root lies in $\{-2, -1, 0, 1, 2\}$ ($z_{\Z} \le 5$, sharp at $x = 2$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof idea for~(a)]
+Given two integer roots $x, x_0 \in \Z$ of $y_k$, define $\delta_r := |y_r(x)^{2^{A_{r+1}}} - y_r(x_0)^{2^{A_{r+1}}}|$ ($0 \le r < k$). At the rightmost index $r^*$ maximizing $\delta_r$, if $\delta_{r^*} > 0$ then subtracting the $r^* + 1$ recurrences cancels $M_{r^*+1}$ identically and yields $|y_{r^*+1}(x) - y_{r^*+1}(x_0)| \ge \delta_{r^*} - |s_{r^*+1}| \cdot |y_{j}(x)^{2^{B}} - y_{j}(x_0)^{2^{B}}|$. Because $2^B \mid 2^{A_{j+1}}$ with $2^{A_{j+1}}/2^B \ge 2$, elementary integer factorization of $a^m - b^m$ forces either $|y_{r^*+1}(x) - y_{r^*+1}(x_0)|$ to exceed the strict threshold that makes $\delta_{r^*+1} > \delta_{r^*}$ (contradiction!) or else $|y_{r^*}(x)| = |y_{r^*}(x_0)|$, constraining the pair $(y_r(x), y_r(x_0))$ to a sign-flip tree of size at most $5 \cdot 2^{k-2}$.
+\end{proof}
+
+\begin{remark}[Arithmetic Necessity of $\Z$: 50-Digit Real H\'enon Disproofs of $2^k$]
+Theorem~\ref{thm:dmp}(a) is strictly an arithmetic $\Z$-phenomenon. High-precision ($>50$-digit, residuals $\le 2 \times 10^{-52}$) root computations show that over $\R$, the varying-$D$ linear H\'enon map with $(D_1, D_2, D_3) = (4, 4, 8)$ attains $10 > 2^3$ simple real roots ($z_{\R}(y_k) \ge 10^{k/3} \approx 2.1544^k$), and the equal-$D$ quadratic-coupled spine $y_1 = x^4 - 1$, $y_2 = y_1^4 + 1.4 x^2 - 1.01$ attains $6 > 2^2$ simple real roots ($36$ at $k=4$, giving $z_{\R}(y_k) \ge (\sqrt{6})^k \approx 2.4495^k$)---even though its integer analogue falls under Theorem~\ref{thm:dmp}(a) with $z_{\Z}(y_2) \le 5$!
+\end{remark}
+
+Over $\R$ and $\Z$, we also formalize exact $1$-step Wronskian elimination and a width-$1$ exponential-base bound:
+
+\begin{theorem}[Wronskian Power Elimination \& Width-$1$ Real Bound]
+\label{thm:wronskian}
+(\emph{Lean~4:} \code{real\_roots\_pow\_add\_le}, \code{int\_roots\_pow\_add\_le}, \code{one\_add\_block\_preimage\_le\_six}, \code{real\_roots\_comp\_le\_of\_preimage\_bound}.)
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item For any $u, v \in \R[x]$ (resp.\ $\Z[x]$), $M, N \ge 1$, and $s \in \{-1, 1\}$ with $f := u^M + s v^N \neq 0$,
+  \[
+    z_{\R}(u^M + s v^N) \;\le\; 2(\deg u + \deg v), \qquad
+    z_{\Z}(u^M + s v^N) \;\le\; 2(\deg u + \deg v),
+  \]
+  independent of $M$ and $N$. (Dividing by $v^N$ on each open interval avoiding $v = 0$, Rolle's theorem transfers roots to the Wronskian $M u' v - N u v'$ of degree $\le \deg u + \deg v - 1$.)
+  \item For every $c_0, c, t \in \R$ and $p, q, r \in \N$ with $q \ge 1$ and $Q(y) := c_0 y^p (y^q + c)^r \not\equiv t$, we have $z_{\R}(Q - t) \le 6$. By composition (\code{real\_roots\_comp\_le\_of\_preimage\_bound}), any width-$1$ composition of $1$-addition blocks satisfies $z_{\R}(f) \le 2^{(2/3)\tau}$ (exponentially beating $2^\tau$ over $\R$).
+\end{enumerate}
+\end{theorem}
+
+\section{Constructive $U$-Conjugation, $2^m$ Parallel Logistic Annihilators, and $\Q$-to-$\Z_2$ Bautin Lift}
+
+We now present our main algebraic breakthrough in $2$-adic few-gate differential elimination, completely formalized in \code{TwoAdicMonicAnnihilators.lean} over an arbitrary commutative differential ring $(R, \code{der})$ (requiring zero exponentials and zero ring inverses for the $U$-conjugation operators).
+
+\subsection{Motivation: $2$-Adic Logistic ODEs and Monic ($D_0 = 1$) Annihilators}
+
+On a no-cancellation $2$-adic unit disk ($x = x_0(1 + 4s)$, $s \in \Z_2$), a $k$-step triangular power-circuit satisfies $y_r'/y_r = \text{const} + \dots$ where each trinomial gate $y_r = u_r^{2^{A_r}} + v_r^{2^{B_r}}$ introduces a logistic variable $w_r := u_r^{2^{A_r}}/y_r \in \Z_2\langle s \rangle$ obeying the multilinear differential equation
+\[
+  V(w_r) \;=\; \alpha_r \, w_r (1 - w_r),
+\]
+with $V = \frac{1}{4}\frac{d}{ds}$ and $\alpha_r$ a constant-coefficient linear combination of earlier logarithmic derivatives $F_j = \alpha_j w_j$. If $F'(s) = 4 P(s)$ satisfies a linear ODE $D_0 V^B(P) = \sum_{j=0}^{B-1} Q_j V^j(P)$ with $Q_j \in \Z_2\langle s \rangle$ and constant clearing denominator $D_0 \in \Z \setminus \{0\}$, then $v_2(D_0)$ controls subdisk splitting: when $D_0 = 1$ ($v_2(D_0) = 0$), \emph{zero} subdisk splitting occurs!
+
+Why does $D_0 = 1$ occur systematically? Conjugating $V$ by $U := \prod_r (1 - w_r)$ gives
+\[
+  U \circ V \circ U^{-1} \;=\; V + \sum_r \alpha_r w_r \;\in\; R[V],
+\]
+a \emph{monic} first-order shift operator with unit leading coefficient! We formalize factored shift operators $\code{applyOps}\;[\phi_1, \dots, \phi_L]\;f := (V + \phi_1)\cdots(V + \phi_L)(f)$ via the conjugation identity
+\[
+  \big(\text{if } V(u) = -\psi u\big) \quad\Longrightarrow\quad
+  \code{applyOps}\;(\code{map}\;(\cdot + \psi)\;L)\;(u f) \;=\; u \cdot \code{applyOps}\;L\;f
+\]
+(\code{applyOps\_map\_add\_mul}), and prove that every factored operator expands monically as $V^L + \sum_{j < L} c_j V^j$ (\code{applyOps\_eq\_iter\_add}, \code{monic\_ode\_of\_applyOps\_eq\_zero}).
+
+\subsection{Two Exact Structural Lemmas}
+
+\begin{theorem}[Triangular Monic Lift \& Logistic-Product Reduction]
+\label{thm:struct-lemmas}
+(\emph{Lean~4:} \code{triangular\_monic\_lift}, \code{logistic\_product\_reduction}.)
+Let $(R, V)$ be a commutative differential ring and let $\alpha, w \in R$ satisfy $V(w) = \alpha w(1 - w)$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item \textbf{(Triangular Monic Lift, $D_0 = 1$):} If $V^N(\alpha) = \sum_{j=0}^{N-1} a_j V^j(\alpha)$ for some $a_j \in R$, then there exist $b_0, \dots, b_{N-1} \in R$ such that
+  \[
+    V^{N+1}(w) \;=\; \sum_{j=0}^{N-1} b_j V^{j+1}(w).
+  \]
+  \item \textbf{(Logistic-Product Reduction):} Define $E_0 := \alpha$, $E_{k+1} := V(E_k) + \alpha(1-w) E_k$ (so $V^k(\alpha w) = w E_k$). If $\alpha \alpha^{-1} = 1$ in $R$, let $\Psi := \alpha^{-1} V(\alpha) + \alpha$ (free of $w$). Then for every $k \ge 0$, there exist $c_0, \dots, c_k \in R$ such that
+  \[
+    E_{k+2} \;=\; \alpha \cdot V^{k+1}(\Psi) + \sum_{j=0}^k c_j E_{j+1}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\subsection{Parallel Logistic / Depth-$2$ Fan-in-$m$ Theorem: Beating $2^{O(m^2)}$ to $2^m$}
+
+For a sum of $m$ logistic sigmoids (equivalently, a product of $m$ arbitrary-degree binomials $\prod_{r=1}^m (a_r x^{A_r} + b_r x^{B_r})^{c_r} = C$), real Pfaffian/Khovanskii and Karpinski--Macintyre bounds grow as $2^{O(m^2)}$. Over $\Q_2$, constructive $U$-conjugation collapses the order to exact $2^m$ with $D_0 = 1$:
+
+\begin{theorem}[Parallel Logistic $2^m$ Monic Annihilator Theorem]
+\label{thm:parallel-2m}
+(\emph{Lean~4:} \code{parallel\_logistic\_monic\_annihilator}, \code{parallel\_logistic\_monic\_ode}.)
+Let $(R, V)$ be any commutative differential ring, $m \in \N$, and $w_1, \dots, w_m, d_1, \dots, d_m \in R$ satisfy $V(d_r) = 0$ and $V(w_r) = d_r w_r(1 - w_r)$ for all $r$. Define the explicit $2^m$-factor monic operator
+\[
+  \mathcal{M}_m \;:=\; \prod_{S \subseteq \{1, \dots, m\}} \left(V + \sum_{r=1}^m d_r w_r - \sum_{j \in S} d_j\right).
+\]
+Then for all constants $c_0, c_1, \dots, c_m \in R$ ($V(c_r) = 0$), $\mathcal{M}_m\!\left(c_0 + \sum_{r=1}^m c_r w_r\right) = 0$ identically in $R$. In particular, there exist universal coefficients $Q_0, \dots, Q_{2^m-1} \in R$ (independent of $c_0, \dots, c_m$) such that
+\[
+  V^{2^m}\!\left(c_0 + \sum_{r=1}^m c_r w_r\right) \;=\; \sum_{j=0}^{2^m - 1} Q_j \, V^j\!\left(c_0 + \sum_{r=1}^m c_r w_r\right).
+\]
+\end{theorem}
+
+\begin{proof}
+By induction on $m$. For $m = 0$, $\mathcal{M}_0 = V$ kills $1$. For $m + 1$, partition the subsets $S \subseteq \{1, \dots, m+1\}$ according to whether $m+1 \notin S$ or $m+1 \in S$, giving $\mathcal{M}_{m+1} = L_1 \circ L_2$ where
+\[
+  L_1 = \mathcal{M}_m^{\,+ d_{m+1} w_{m+1}}, \qquad
+  L_2 = \mathcal{M}_m^{\,- d_{m+1}(1 - w_{m+1})}.
+\]
+Because every shift difference in $\mathcal{M}_{m+1}$ is a constant, $L_1$ and $L_2$ commute (\code{applyOps\_comm}). Since $V(1 - w_{m+1}) = -(d_{m+1} w_{m+1})(1 - w_{m+1})$ and $V(w_{m+1}) = -(-d_{m+1}(1 - w_{m+1})) w_{m+1}$, \code{applyOps\_map\_add\_mul} pulls $(1 - w_{m+1})$ straight through $L_1$ and $w_{m+1}$ straight through $L_2$. Therefore, for any $g \in R$ killed by $\mathcal{M}_m$, splitting $g = (1 - w_{m+1})g + w_{m+1}g$ gives $\mathcal{M}_{m+1}(g) = L_2 L_1((1 - w_{m+1})g) + L_1 L_2(w_{m+1} g) = 0$, and setting $g = 1$ gives $\mathcal{M}_{m+1}(w_{m+1}) = L_1(w_{m+1} \mathcal{M}_m(1)) = 0$. Linearity finishes the proof.
+\end{proof}
+
+\begin{remark}[Sharpness and Exact Riccati Uniqueness]
+Exact symbolic rank tests confirm that the minimum monic order for $V(w_r)$ is $L_{\mathrm{par}}(m) = 2^m - 1$ for $m = 1, 2, 3, 4$. Among all positive Riccati parameters $\alpha$ in $V = (\alpha x^2 + \beta s)\partial_x$, $P_{k+1} = (V + x)P_k$, our logistic parameter $\alpha = +1/2$ is the \emph{unique} value where $P_{k+1} = \partial_x(\frac{x^2 - s}{2} P_k)$ is an exact total derivative and $w = \frac{\gamma e^{d\tau}}{1 + \gamma e^{d\tau}}$ has a linear exponential denominator.
+\end{remark}
+
+\subsection{Closed-Form Depth-$3$ and Depth-$4$ $U$-Conjugation Theorems}
+
+\begin{theorem}[Depth-$3$ Order-$2$/$6$ \& Depth-$4$ $F_3$ Order-$6$ Theorems]
+\label{thm:depth3-4}
+(\emph{Lean~4:} \code{depth3\_F2\_order2\_annihilator}, \code{depth3\_universal\_order6\_annihilator}, \code{depth3\_universal\_monic\_ode}, \code{depth4\_F3\_order6\_annihilator}.)
+Let $(R, V)$ be a commutative differential ring with constants $d_1, p_2, q_2, p_3, q_3 \in R$ and logistic variables $V(w_1) = d_1 w_1(1 - w_1)$, $\alpha_2 := p_2 + q_2 w_1$, $V(w_2) = \alpha_2 w_2(1 - w_2)$, $\alpha_3 := p_3 + q_3(\alpha_2 w_2)$, $V(w_3) = \alpha_3 w_3(1 - w_3)$.
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item \textbf{(Depth-$3$ $F_2$ at Order $2$):} With $A := d_1 w_1 + \alpha_2 w_2$, $(V + A - \alpha_2)(V + A - \alpha_2 - d_1)(\alpha_2 w_2) = 0$.
+  \item \textbf{(Depth-$3$ Universal Order $6$, ALL Branches):} With $B := 3 d_1 w_1 + \alpha_2 w_2$, the order-$6$ monic operator
+  \[
+    \mathcal{L}_{\mathrm{d3}} \;:=\; \left(\prod_{j=0}^3 (V + B - \alpha_2 - j d_1)\right)(V + A)(V + A - d_1)
+  \]
+  annihilates $r + t w_1 + s (\alpha_2 w_2)$ identically for all constants $r, t, s \in R$. (Proof: $(V+A)(V+A-d_1)$ maps $1, w_1, \alpha_2 w_2$ into the Bernstein span $\langle (1-w_1)^{3-j} w_1^j w_2 : 0 \le j \le 3 \rangle$, each killed by $\prod_{j=0}^3(V+B-\alpha_2-jd_1)$ via $U$-conjugation.)
+  \item \textbf{(Depth-$4$ $F_3 = \alpha_3 w_3$ at Order $6$):} With $A_4 := d_1 w_1 + \alpha_2 w_2 + \alpha_3 w_3$ and $B_4 := 3 d_1 w_1 + \alpha_2 w_2 + \alpha_3 w_3$, the order-$6$ monic operator
+  \[
+    \mathcal{L}_{\mathrm{d4},F_3} \;:=\; \left(\prod_{j=0}^3 (V + B_4 - \alpha_3 - \alpha_2 - j d_1)\right)(V + A_4 - \alpha_3)(V + A_4 - \alpha_3 - d_1)
+  \]
+  annihilates $\alpha_3 w_3$ identically! (Proof in $10$ lines: since $V(w_3) = -(\alpha_3 w_3 - \alpha_3)w_3$, \code{applyOps\_map\_add\_mul} pulls $w_3$ straight out, reducing $\mathcal{L}_{\mathrm{d4},F_3}(\alpha_3 w_3)$ literally to $w_3 \cdot \mathcal{L}_{\mathrm{d3}}(\alpha_3) = 0$!)
+\end{enumerate}
+\end{theorem}
+
+\subsection{Legendre's Formula and the $\Q$-to-$\Z_2$ Bautin Taylor Domination Theorem}
+
+\begin{theorem}[Legendre's Formula \& $\Q$-to-$\Z_2$ Bautin Taylor Domination]
+\label{thm:bautin-lift}
+(\emph{Lean~4:} \code{legendre\_v2Fact}, \code{bautin\_taylor\_domination}, \code{parallel\_logistic\_weierstrass\_bound}, \code{depth3\_weierstrass\_bound}.)
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item For every $n \in \N$, $v_2(n!) + s_2(n) = n$, where $s_2(n)$ is the binary digit sum of $n$ (and $s_2(n) \le \lfloor \log_2(n+1) \rfloor$).
+  \item Let $d_0, B \in \N$ and let $v_P : \N \to \Z$ be the $2$-adic valuations of $P_m = V^m(P)(0)$ for $F(s) = \sum_{m \ge 0} \frac{4^m}{m!} P_m s^m$, satisfying $v_P(m) \ge v_P(j_0) - (m - B) d_0$ for all $m > B$ with $j_0 \le B$. Then on every subdisk of radius $2^{-d_0}$, the scaled Taylor coefficient valuation $v_c(m) := (d_0 + 2)m - v_2(m!) + v_P(m)$ satisfies strict domination
+  \[
+    \forall m > B + \lfloor \log_2(B + 1) \rfloor, \qquad v_c(m) \;>\; v_c(j_0).
+  \]
+  Hence the subdisk Weierstrass degree is at most $B + \lfloor \log_2(B+1) \rfloor$, and the total unit-disk Weierstrass degree across all $2^{d_0}$ subdisks is at most $2^{d_0}(B + \lfloor \log_2(B+1) \rfloor)$.
+  \item For $d_0 = 0$ ($D_0 = 1$): Theorem~\ref{thm:parallel-2m} ($B = 2^m$, $m \ge 1$) yields $w_1 \le 2^m + \lfloor \log_2(2^m + 1) \rfloor = 2^m + m$ over $\Q_2$; Theorem~\ref{thm:depth3-4}(b) ($B = 6$) yields $w_1(y_3) \le 6 + \lfloor \log_2 7 \rfloor = 8$ on every no-cancellation depth-$3$ disk.
+\end{enumerate}
+\end{theorem}
+
+\section{Rojas Preprint Audit, Analytic $2$-Adic Results, and the Depth-$5$ Barrier}
+
+\begin{theorem}[Machine-Verified Counterexamples to \code{arXiv:math/0110327v3}]
+\label{thm:rojas}
+(\emph{Lean~4:} \code{rojas\_bug1\_counterexample}, \code{rojas\_bug2\_counterexample}.)
+In Rojas's preprint \code{arXiv:math/0110327v3} (\code{inv3.tex}):
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item \textbf{Bug~1 (\S 3, lines~462--474 \& 533--560):} The system $f_1(x, y) = y - x + 1$, $f_2(x, y) = x^2 - 3y - 1$ has the simple isolated root $(2, 1)$ ($\det J = -1 \neq 0$), yet the unperturbed mixed area bound cited without initial-form nondegeneracy evaluates to $0 < 1$.
+  \item \textbf{Bug~2 (Proof of \code{thm:lip}, lines~899--908):} The system $g_1(y_1, y_2) = y_2 - 2y_1 + 2$, $g_2(y_1, y_2) = 4y_1^2 - 6y_2 - 4$ has the simple isolated root $(2, 2) \in (2\Z_2)^2$ ($\det J = -4 \neq 0$), yet for every positive valuation vector $(s_1, s_2) \in \Z_{\ge 1}^2$, $\min(1, s_2) < 1 + s_1$ and $\min(2, 1+s_2) < 2 + 2s_1$, forcing $\sum M(\pi(\mathrm{Newt}_2^{(s,1)}(G))) = 0 < 1$.
+\end{enumerate}
+(Analytically, \code{arXiv:math/0304100}~\cite{Rojas2003}, lines~679--681 in \code{lemma:upper}, also contains a third gap claiming quadratic $L_{i+1} \le L_i + i + 1$ from $\#(F_{i+1} \setminus U_i) \le 1 + \# U_i$ instead of exponential $2^s$.)
+\end{theorem}
+
+Finally, we summarize four analytic results (outside Lean~4) that map the exact remaining frontier for proving $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ over $\Q_2$:
+\begin{itemize}[leftmargin=1.6em]
+  \item \textbf{Special-Fiber Pencil Theorem ($\le 2^m$ uniformly across no-cancellation and with-cancellation cells):} Every fixed valuation/sign class of a $k$-step power-circuit reduces to an additively separable logarithmic system $F(s) = \widetilde{A}\mathbf{g}(s) + \widetilde{B}\mathbf{h}(s) = 0$ on $\Z_2^m$ ($m = k - 1$) whose mod-$2$ reduction is an additive Frobenius-linear map $\overline{F}(s) = (\overline{A} + \overline{B}\tau)\mathbf{s}$ over the PID $\F_2[\tau]$ ($\tau(s) = s^2$). Whenever $\det(\overline{A} + \overline{B}\tau) \not\equiv 0$ in $\F_2[\tau]$, rigid-analytic Weierstrass finiteness bounds total zeros in $\mathbb{D}_1^m(\C_2)$ (with multiplicity) by $2^{\deg_\tau \det(\overline{A} + \overline{B}\tau)} \le 2^m$---even when $\det \overline{A} = \det \overline{B} = 0 \pmod 2$.
+  \item \textbf{Transverse Valuation Stratification ($4 \cdot 24^k$):} Summing Speyer's $f$-vector theorem~\cite{Speyer2009} over boundary strata of realizable tropical linear spaces bounds transverse valuation classes by $3^k \cdot 2^k \cdot 4^{k+1} = 4 \cdot 24^k$ for all $k$ and arbitrary rank deficiency.
+  \item \textbf{Single-Point Multiplicity ($2^{2k \log_2 k + O(k)}$):} Applying Binyamini~\cite{Binyamini2016} (\code{arXiv:1406.1858}, \code{prop:mc-degree-affine}, which requires only $V(p) \neq 0$, with no $D$-property needed) to our triangular logistic ODE gives $5 \cdot 2^{k-3} \le M_{\mathrm{tri}}(k) \le 1 + 2^k(k-1)^{2k-2}$ unconditionally (exact values: $M_{\mathrm{tri}}(1)=1$, $M_{\mathrm{tri}}(2)=2$, $M_{\mathrm{tri}}(3)=5$, and $10 \le M_{\mathrm{tri}}(4) \le 23$).
+  \item \textbf{Exact Structural Barrier of Layer-by-Layer $U$-Peeling at Depth $k \ge 5$:} Although lexicographic $U$-conjugation peeling yields $D_0 = 1$ at \emph{every} depth $k \ge 1$ (e.g., order $\le 2046 \implies w_1(y_4) \le 2057$ at depth $4$), clearing the denominator $U_1^{-1}\cdots U_{r-1}^{-1}$ of $\alpha_r$ at each factor of $\mathcal{D}_{r-1}$ increments the degree bound $B_{r-2}$ by the order $M_{r-1}$, forcing a tower of exponentials $M_r \ge (M_{r-1})^r$ at depth $k \ge 5$. Beating Risler ($2^{\tau - \Theta(\sqrt{\tau})}$) or proving $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ therefore requires either a \emph{global} (non-peeling) $2$-adic bound on singular mod-$2$ pencils, or extending Theorem~\ref{thm:dmp} over $\Z$ across intermediate multiplications.
+\end{itemize}
+
+\section{Lean~4.36.0 Verification Summary}
+
+All five new modules compile cleanly together (\code{lake build}, $4{,}389$ jobs, zero errors, zero warnings) in Lean~4.36.0 / Mathlib~v4.36.0 inside \code{0xOsprey/shub-smale-tau9}:
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{lrr>{\raggedright\arraybackslash}X}
+\toprule
+Module & LOC & Thms & Headline Declarations \\
+\midrule
+\code{PureSquaringCollapse.lean} & $572$ & $12$ & \code{slp\_pure\_squaring\_collapse\_deg}, \code{canonicalPowerCircuit\_root\_mem\_three}, \code{rojas\_bug1\_counterexample}, \code{rojas\_bug2\_counterexample} \\
+\code{WronskianPowerElimination.lean} & $660$ & $12$ & \code{real\_roots\_pow\_add\_le}, \code{int\_roots\_pow\_add\_le}, \code{one\_add\_block\_preimage\_le\_six}, \code{real\_roots\_comp\_le\_of\_preimage\_bound} \\
+\code{DiscreteMaximumPrinciple.lean} & $1{,}141$ & $25$ & \code{nonlinearPowerSpine\_intRootCount\_le}, \code{oddLinearSpine\_intRootCount\_le\_three}, \code{equalExpCanonicalPowerCircuit\_root\_mem\_five} \\
+\code{GapDominanceBound.lean} & $2{,}383$ & $53$ & \code{slp\_multi\_segment\_gap\_dominance}, \code{slp\_intRootCount\_o\_two\_pow} \\
+\code{TwoAdicMonicAnnihilators.lean} & $1{,}196$ & $50$ & \code{triangular\_monic\_lift}, \code{logistic\_product\_reduction}, \code{parallel\_logistic\_monic\_annihilator}, \code{parallel\_logistic\_monic\_ode}, \code{depth3\_F2\_order2\_annihilator}, \code{depth3\_universal\_order6\_annihilator}, \code{depth4\_F3\_order6\_annihilator}, \code{legendre\_v2Fact}, \code{bautin\_taylor\_domination}, \code{parallel\_logistic\_weierstrass\_bound}, \code{depth3\_weierstrass\_bound} \\
+\midrule
+\textbf{Total (5 new modules)} & $\mathbf{5{,}952}$ & $\mathbf{152}$ & \textbf{$0$ \code{sorry}, $0$ \code{native\_decide}, strictly $\{\code{propext}, \code{Classical.choice}, \code{Quot.sound}\}$} \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of the five new Lean~4.36.0 modules accompanying this paper (verified with \code{\#print axioms}).}
+\label{tab:lean-summary}
+\end{table}
+
+\section*{Honest Scope \& AI Disclosure}
+This paper proves and machine-verifies an unconditional elementary $o(2^\tau)$ integer-root bound for all constant-free SLPs, a global-$\Z$ Discrete Maximum Principle for nonlinear power-spines, Wronskian power elimination, constructive $U$-conjugation monic annihilators (including the order-$2^m$ parallel logistic theorem and $\Q$-to-$\Z_2$ Bautin lift), and two counterexamples to \code{arXiv:math/0110327v3}. It does \textbf{not} prove $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ for all constant-free SLPs, nor does it resolve the full Shub--Smale $\tau$-conjecture ($c \ge 2$) or $\mathrm{P}$ vs $\mathrm{NP}$. Theorems~\ref{thm:collapse}--\ref{thm:rojas} are completely machine-verified in Lean~4.36.0; the Special-Fiber Pencil Theorem, Speyer $4 \cdot 24^k$ bound, Binyamini-2016 multiplicity bound, $50$-digit real H\'enon computations, and depth-$5$ peeling barrier are analytic/computational results outside the Lean kernel. Developed with AI assistance (Antigravity Harness + Gemini~4 Neon).
+
+\begin{thebibliography}{10}
+\bibitem{ShubSmale1995} M.~Shub and S.~Smale, \emph{On the intractability of Hilbert's Nullstellensatz and an algebraic version of ``$\mathrm{NP} \neq \mathrm{P}$?''}, Duke Math.\ J.\ \textbf{81} (1995), 47--54.
+\bibitem{Risler1985} J.-J.~Risler, \emph{Additive complexity and zeros of real polynomials}, SIAM J.\ Comput.\ \textbf{14} (1985), 178--183.
+\bibitem{Rojas2002} J.~M.~Rojas, \emph{Additive complexity and the roots of polynomials over number fields and $p$-adic fields}, ANTS~V, LNCS 2369 (2002), 506--515, \code{arXiv:math/0201154}; preprint \code{arXiv:math/0110327v3}.
+\bibitem{Rojas2003} J.~M.~Rojas, \emph{Why polyhedra matter in non-linear equation solving}, Contemp.\ Math.\ \textbf{334} (2003), 293--320, \code{arXiv:math/0304100}.
+\bibitem{Speyer2009} D.~E.~Speyer, \emph{A matroid invariant via the $K$-theory of the Grassmannian}, Adv.\ Math.\ \textbf{221} (2009), 882--913.
+\bibitem{Binyamini2016} G.~Binyamini, \emph{Multiplicity estimates: a Morse-theoretic approach}, Duke Math.\ J.\ \textbf{165} (2016), 95--128, \code{arXiv:1406.1858}.
+\bibitem{Paper1} 0xOsprey, \emph{Exact Integer-Root Thresholds $z_{\max}(9) = 6$ and $z_{\max}(10) = 7$ for the Shub--Smale $\tau$-Conjecture}, \code{isitsolved.com} preprint \code{iis:2611.00113} (Nov.~2026).
+\bibitem{Paper2} 0xOsprey, \emph{Unconditional Refutation of Every Sub-Quadratic Exponent ($c < 2$) in the Shub--Smale $\tau$-Conjecture, Real-Root Upper Bounds, and a $2$-Adic Barrier}, \code{isitsolved.com} preprint \code{iis:2611.00175} (Nov.~2026).
+\bibitem{Paper3} 0xOsprey, \emph{Local Exponential Growth Rates for Smale's 4th Problem: Beating Chebyshev Over $\R$, Cubic Branching Over $\Z_2$, and a Uniform $p$-Adic Barrier $\lim_{p \to \infty} \alpha_{\Q_p} = 1$}, \code{isitsolved.com} preprint \code{iis:2611.00232} (Nov.~2026).
+\end{thebibliography}
+
+\end{document}

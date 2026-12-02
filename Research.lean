@@ -13,3 +13,8 @@ public import Research.PvsNP.Tau.SubquadraticRefutation
 public import Research.PvsNP.Tau.PadicBarrier
 public import Research.PvsNP.Tau.RealLowerBound
 public import Research.PvsNP.Tau.UniformPadicBarrier
+public import Research.PvsNP.Tau.PureSquaringCollapse
+public import Research.PvsNP.Tau.WronskianPowerElimination
+public import Research.PvsNP.Tau.DiscreteMaximumPrinciple
+public import Research.PvsNP.Tau.GapDominanceBound
+public import Research.PvsNP.Tau.TwoAdicMonicAnnihilators
