@@ -1,6 +1,6 @@
 # `shub-smale-tau9`: Upper Bounds ($`o(2^\tau)`$, Discrete Maximum Principle, $`2^m`$ $`U`$-Conjugation), Local-Rate Barriers, $`c < 2`$ Refutation, $`z_{\max}(1 \dots 10)`$, and Lean 4 Proofs
 
-[![Lean 4 Receipt #4: 9d09c845fe4e](https://img.shields.io/badge/Lean_4_Receipt_4_9d09c845fe4e-QUEUED-d29922)](https://isitsolved.com/lean/receipts/9d09c845fe4e)
+[![Lean 4 Receipt #4: 9d09c845fe4e](https://img.shields.io/badge/Lean_4_Receipt_4_9d09c845fe4e-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/9d09c845fe4e)
 [![Lean 4 Receipt #3: 2349733a3308](https://img.shields.io/badge/Lean_4_Receipt_3_2349733a3308-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/2349733a3308)
 [![Lean 4 Receipt #2: bf489be0b160](https://img.shields.io/badge/Lean_4_Receipt_2_bf489be0b160-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/bf489be0b160)
 [![Lean 4 Receipt #1: 31455fc47d7b](https://img.shields.io/badge/Lean_4_Receipt_1_31455fc47d7b-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/31455fc47d7b)
@@ -15,7 +15,7 @@
 
 ## TL;DR
 
-- **NEW (Paper 4) — Elementary $`o(2^\tau)`$ Integer-Root Bound, Global-$`\mathbb{Z}`$ Discrete Maximum Principle, Wronskian Elimination, & Constructive $`U`$-Conjugation $`2^m`$ Annihilators ([`iis:2612.00783`](https://isitsolved.com/journal/74dcc0d9948c), Receipt #4 [`9d09c845fe4e`](https://isitsolved.com/lean/receipts/9d09c845fe4e), commit `93183d2`, 5 new modules, 5,952 LOC, 152 theorems/lemmas, `0 sorry`):**
+- **NEW (Paper 4) — Elementary $`o(2^\tau)`$ Integer-Root Bound, Global-$`\mathbb{Z}`$ Discrete Maximum Principle, Wronskian Elimination, & Constructive $`U`$-Conjugation $`2^m`$ Annihilators ([`iis:2612.00783`](https://isitsolved.com/journal/74dcc0d9948c), Receipt #4 [`9d09c845fe4e`](https://isitsolved.com/lean/receipts/9d09c845fe4e) `ACCEPTED`, commit `93183d2`, 5 new modules, 5,952 LOC, 152 theorems/lemmas, `0 sorry`):**
   - **Unconditional Elementary $`o(2^\tau)`$ Bound (`slp_pure_squaring_collapse_deg`, `slp_intRootCount_o_two_pow`):** Pure-squaring collapse $`(\deg P)^7 \le 2^{7\tau - 2|B|}`$ balanced against multi-segment Cauchy gap dominance over $`(\mathbb{Z}[x])[T]`$ proves $`\tau \cdot z_{\mathbb{Z}}(P)^{28} \le 2^{40} \cdot 2^{28\tau}`$ ($`z_{\max}(\tau) = o(2^\tau)`$) using zero real or $`p`$-adic analysis.
   - **Global-$`\mathbb{Z}`$ Discrete Maximum Principle (`nonlinearPowerSpine_intRootCount_le`, `oddLinearSpine_intRootCount_le_three`):** Proves $`z_{\mathbb{Z}}(y_k) \le 5 \cdot 2^{k-2}`$ ($`k \ge 2`$) for arbitrary-exponent nonlinear power-spines with completely arbitrary $`M_r \in \mathbb{Z}`$, and $`z_{\mathbb{Z}}(y_k) \le 3`$ for odd linear spines; plus Wronskian elimination $`z_{\mathbb{R}}, z_{\mathbb{Z}}(u^M \pm v^N) \le 2(\deg u + \deg v)`$ (`real_roots_pow_add_le`) and width-1 $`z_{\mathbb{R}} \le 2^{(2/3)\tau}`$ (`one_add_block_preimage_le_six`).
   - **Constructive $`U`$-Conjugation $`2^m`$ Parallel Logistic Theorem & $`\mathbb{Q}`$-to-$`\mathbb{Z}_2`$ Bautin Lift (`parallel_logistic_monic_ode`, `depth3_universal_monic_ode`, `depth4_F3_order6_annihilator`, `bautin_taylor_domination`):** Explicit order-$`2^m`$ monic ($`D_0 = 1`$) annihilator beating Khovanskii's $`2^{O(m^2)}`$ to $`w_1 \le 2^m + m`$ ($`m \ge 1`$) over $`\mathbb{Q}_2`$, plus closed-form order-6 Depth-3/Depth-4 operators and Lean counterexamples (`rojas_bug1_counterexample`, `rojas_bug2_counterexample`) to `arXiv:math/0110327v3`. Read [`paper/tau_upper_bounds_and_u_conjugation.pdf`](paper/tau_upper_bounds_and_u_conjugation.pdf).
@@ -140,7 +140,7 @@ Proved in Lean 4 (`bounded_mult_exact_sharpness_four`) that the trivial degree c
 <summary><strong>4. Lean 4.36.0 Modules (18 modules, 16,026 LOC, 482 theorems/lemmas, 0 sorry)</strong></summary>
 
 Independently built & verified from source (`0 sorry`, `0 native_decide`, strictly `{propext, Classical.choice, Quot.sound}`):
-- **Receipt #4 (5 upper-bound & $`U`$-conjugation modules):** [isitsolved.com/lean/receipts/9d09c845fe4e](https://isitsolved.com/lean/receipts/9d09c845fe4e) (commit `93183d2`, 16 headline theorems; `queued`)
+- **Receipt #4 (5 upper-bound & $`U`$-conjugation modules):** [isitsolved.com/lean/receipts/9d09c845fe4e](https://isitsolved.com/lean/receipts/9d09c845fe4e) (`ACCEPTED`, commit `93183d2`, 16 headline theorems)
 - **Receipt #3 (2 local-rate & uniform $`p`$-adic barrier modules):** [isitsolved.com/lean/receipts/2349733a3308](https://isitsolved.com/lean/receipts/2349733a3308) (`ACCEPTED`, commit `50ce30c`, 5 headline theorems)
 - **Receipt #2 (3 asymptotic $`c < 2`$ refutation, crossover, and $`2`$-adic barrier modules):** [isitsolved.com/lean/receipts/bf489be0b160](https://isitsolved.com/lean/receipts/bf489be0b160) (`ACCEPTED`, commit `54f25f8`, 7 headline theorems)
 - **Receipt #1 (8 finite-$`\tau`$ census & witness modules):** [isitsolved.com/lean/receipts/31455fc47d7b](https://isitsolved.com/lean/receipts/31455fc47d7b) (`ACCEPTED`)
