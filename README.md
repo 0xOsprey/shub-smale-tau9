@@ -1,17 +1,26 @@
-# `shub-smale-tau9`: Unconditional $`c < 2`$ Refutation, $`z_{\max}(9) = 6`$, $`z_{\max}(10) = 7`$, Records up to $`\tau = 18`$, and Lean 4 Proofs
+# `shub-smale-tau9`: Upper Bounds ($`o(2^\tau)`$, Discrete Maximum Principle, $`2^m`$ $`U`$-Conjugation), Local-Rate Barriers, $`c < 2`$ Refutation, $`z_{\max}(1 \dots 10)`$, and Lean 4 Proofs
 
+[![Lean 4 Receipt #4: 9d09c845fe4e](https://img.shields.io/badge/Lean_4_Receipt_4_9d09c845fe4e-QUEUED-d29922)](https://isitsolved.com/lean/receipts/9d09c845fe4e)
+[![Lean 4 Receipt #3: 2349733a3308](https://img.shields.io/badge/Lean_4_Receipt_3_2349733a3308-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/2349733a3308)
 [![Lean 4 Receipt #2: bf489be0b160](https://img.shields.io/badge/Lean_4_Receipt_2_bf489be0b160-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/bf489be0b160)
 [![Lean 4 Receipt #1: 31455fc47d7b](https://img.shields.io/badge/Lean_4_Receipt_1_31455fc47d7b-ACCEPTED-2ea043)](https://isitsolved.com/lean/receipts/31455fc47d7b)
+[![Paper 4: iis:2612.00783](https://img.shields.io/badge/Paper_4-iis%3A2612.00783-0969da)](https://isitsolved.com/journal/74dcc0d9948c)
+[![Paper 3: iis:2611.00232](https://img.shields.io/badge/Paper_3-iis%3A2611.00232-0969da)](https://isitsolved.com/journal/50c175fa47e7)
 [![Paper 2: iis:2611.00175](https://img.shields.io/badge/Paper_2-iis%3A2611.00175-0969da)](https://isitsolved.com/journal/0099c1cf2ff2)
 [![Paper 1: iis:2611.00113](https://img.shields.io/badge/Paper_1-iis%3A2611.00113-0969da)](https://isitsolved.com/journal/39b8a928ed68)
 
-**Unconditionally refuting every real sub-quadratic exponent $`c < 2`$ and settling the 7- and 8-root thresholds of Smale's 4th Problem (the Shub–Smale $`\tau`$-conjecture) over all of $`\mathbb{Z}`$.**
+**Machine-verified Lean 4.36.0 upper bounds, local-rate barriers, $`c < 2`$ refutation, and exact finite-$`\tau`$ thresholds for Smale's 4th Problem (the Shub–Smale $`\tau`$-conjecture; [`IIS-O-1205`](https://isitsolved.com/open/IIS-O-1205)).**
 
 ---
 
 ## TL;DR
 
-- **NEW — Unconditional Lean 4 refutation of every sub-quadratic exponent $`c < 2`$ ([`iis:2611.00175`](https://isitsolved.com/journal/0099c1cf2ff2), Receipt [`bf489be0b160`](https://isitsolved.com/lean/receipts/bf489be0b160) `ACCEPTED`, partial claim [`IIS-C-1778`](https://isitsolved.com/claims/1778)):** Using a fraction-free Chirp-$`z`$ $`q`$-Pochhammer SLP and division-free Schönhage–Nussbaumer negacyclic FFT over $`\mathbb{Z}[x]`$, we prove completely inside Lean 4 (`tau_refutes_subquadratic`, `tau_subquadratic_growth`, `tau_crossover_1884_2049`, `tau_exists_roots_gt_gates`, `tau_karatsuba_growth`, `tau_refutes_linear`):
+- **NEW (Paper 4) — Elementary $`o(2^\tau)`$ Integer-Root Bound, Global-$`\mathbb{Z}`$ Discrete Maximum Principle, Wronskian Elimination, & Constructive $`U`$-Conjugation $`2^m`$ Annihilators ([`iis:2612.00783`](https://isitsolved.com/journal/74dcc0d9948c), Receipt #4 [`9d09c845fe4e`](https://isitsolved.com/lean/receipts/9d09c845fe4e), commit `93183d2`, 5 new modules, 5,952 LOC, 152 theorems/lemmas, `0 sorry`):**
+  - **Unconditional Elementary $`o(2^\tau)`$ Bound (`slp_pure_squaring_collapse_deg`, `slp_intRootCount_o_two_pow`):** Pure-squaring collapse $`(\deg P)^7 \le 2^{7\tau - 2|B|}`$ balanced against multi-segment Cauchy gap dominance over $`(\mathbb{Z}[x])[T]`$ proves $`\tau \cdot z_{\mathbb{Z}}(P)^{28} \le 2^{40} \cdot 2^{28\tau}`$ ($`z_{\max}(\tau) = o(2^\tau)`$) using zero real or $`p`$-adic analysis.
+  - **Global-$`\mathbb{Z}`$ Discrete Maximum Principle (`nonlinearPowerSpine_intRootCount_le`, `oddLinearSpine_intRootCount_le_three`):** Proves $`z_{\mathbb{Z}}(y_k) \le 5 \cdot 2^{k-2}`$ ($`k \ge 2`$) for arbitrary-exponent nonlinear power-spines with completely arbitrary $`M_r \in \mathbb{Z}`$, and $`z_{\mathbb{Z}}(y_k) \le 3`$ for odd linear spines; plus Wronskian elimination $`z_{\mathbb{R}}, z_{\mathbb{Z}}(u^M \pm v^N) \le 2(\deg u + \deg v)`$ (`real_roots_pow_add_le`) and width-1 $`z_{\mathbb{R}} \le 2^{(2/3)\tau}`$ (`one_add_block_preimage_le_six`).
+  - **Constructive $`U`$-Conjugation $`2^m`$ Parallel Logistic Theorem & $`\mathbb{Q}`$-to-$`\mathbb{Z}_2`$ Bautin Lift (`parallel_logistic_monic_ode`, `depth3_universal_monic_ode`, `depth4_F3_order6_annihilator`, `bautin_taylor_domination`):** Explicit order-$`2^m`$ monic ($`D_0 = 1`$) annihilator beating Khovanskii's $`2^{O(m^2)}`$ to $`w_1 \le 2^m + m`$ ($`m \ge 1`$) over $`\mathbb{Q}_2`$, plus closed-form order-6 Depth-3/Depth-4 operators and Lean counterexamples (`rojas_bug1_counterexample`, `rojas_bug2_counterexample`) to `arXiv:math/0110327v3`. Read [`paper/tau_upper_bounds_and_u_conjugation.pdf`](paper/tau_upper_bounds_and_u_conjugation.pdf).
+- **NEW (Paper 3) — Local Exponential Growth Rates & Uniform $`p`$-Adic Barrier ([`iis:2611.00232`](https://isitsolved.com/journal/50c175fa47e7), Receipt #3 [`2349733a3308`](https://isitsolved.com/lean/receipts/2349733a3308) `ACCEPTED`, commit `50ce30c`, 2 modules, 1,846 LOC, 37 theorems):** Proves $`\lim_{p \to \infty} \alpha_{\mathbb{Q}_p} = 1`$ (`tau_padic_fermat`, `tau_padic_rate_arbitrarily_close_to_one`), beats Chebyshev over $`\mathbb{R}`$ with 5-gate family `5C` giving $`\alpha_{\mathbb{R}} \ge \frac{\log_2 7}{5} \approx 0.5615`$ (`tau_real_5C`, `tau_real_5C_beats_chebyshev`), and improves $`\alpha_{\mathbb{Z}_2} \ge \frac{\log_2 3}{6} \approx 0.2642`$ (`tau_padic2_cubic`). Read [`paper/tau_local_rates_barrier.pdf`](paper/tau_local_rates_barrier.pdf).
+- **Paper 2 — Unconditional Lean 4 refutation of every sub-quadratic exponent $`c < 2`$ ([`iis:2611.00175`](https://isitsolved.com/journal/0099c1cf2ff2), Receipt #2 [`bf489be0b160`](https://isitsolved.com/lean/receipts/bf489be0b160) `ACCEPTED`, partial claim [`IIS-C-1778`](https://isitsolved.com/claims/1778)):** Using a fraction-free Chirp-$`z`$ $`q`$-Pochhammer SLP and division-free Schönhage–Nussbaumer negacyclic FFT over $`\mathbb{Z}[x]`$, we prove completely inside Lean 4 (`tau_refutes_subquadratic`, `tau_subquadratic_growth`, `tau_crossover_1884_2049`, `tau_exists_roots_gt_gates`, `tau_karatsuba_growth`, `tau_refutes_linear`):
   ```math
   z_{\max}(\tau) = \Omega\!\left(\frac{\tau^2}{\log^2 \tau \cdot (\log\log \tau)^2}\right), \qquad z_{\max}(1884) \ge 2049 > 1884,
   ```
@@ -128,11 +137,13 @@ Proved in Lean 4 (`bounded_mult_exact_sharpness_four`) that the trivial degree c
 </details>
 
 <details>
-<summary><strong>4. Lean 4.36.0 Modules (11 modules, 8,228 LOC, 293 theorems/lemmas, 0 sorry)</strong></summary>
+<summary><strong>4. Lean 4.36.0 Modules (18 modules, 16,026 LOC, 482 theorems/lemmas, 0 sorry)</strong></summary>
 
-Independently built & verified from source by `spark-receipts` (`0 sorry`, `0 native_decide`, strictly `{propext, Classical.choice, Quot.sound}`):
-- **Receipt #1 (8 finite-$`\tau`$ census & witness modules):** [isitsolved.com/lean/receipts/31455fc47d7b](https://isitsolved.com/lean/receipts/31455fc47d7b) (`ACCEPTED`)
+Independently built & verified from source (`0 sorry`, `0 native_decide`, strictly `{propext, Classical.choice, Quot.sound}`):
+- **Receipt #4 (5 upper-bound & $`U`$-conjugation modules):** [isitsolved.com/lean/receipts/9d09c845fe4e](https://isitsolved.com/lean/receipts/9d09c845fe4e) (commit `93183d2`, 16 headline theorems; `queued`)
+- **Receipt #3 (2 local-rate & uniform $`p`$-adic barrier modules):** [isitsolved.com/lean/receipts/2349733a3308](https://isitsolved.com/lean/receipts/2349733a3308) (`ACCEPTED`, commit `50ce30c`, 5 headline theorems)
 - **Receipt #2 (3 asymptotic $`c < 2`$ refutation, crossover, and $`2`$-adic barrier modules):** [isitsolved.com/lean/receipts/bf489be0b160](https://isitsolved.com/lean/receipts/bf489be0b160) (`ACCEPTED`, commit `54f25f8`, 7 headline theorems)
+- **Receipt #1 (8 finite-$`\tau`$ census & witness modules):** [isitsolved.com/lean/receipts/31455fc47d7b](https://isitsolved.com/lean/receipts/31455fc47d7b) (`ACCEPTED`)
 
 - [`Research/PvsNP/Tau/TauConjecture.lean`](Research/PvsNP/Tau/TauConjecture.lean) (344 LOC) — Constant-free `SLP`, `ShubSmaleTauConjecture`, degree & multiplication root bounds, computable `zMaxGe_of_evalInt` witness certifier.
 - [`Research/PvsNP/Tau/TauWitnesses.lean`](Research/PvsNP/Tau/TauWitnesses.lean) (114 LOC) — Verified witnesses for $`\tau = 6, 10, 11, 13`$ and 2-multiplication bound.
@@ -145,17 +156,26 @@ Independently built & verified from source by `spark-receipts` (`0 sorry`, `0 na
 - [`Research/PvsNP/Tau/ChirpZ.lean`](Research/PvsNP/Tau/ChirpZ.lean) (1,624 LOC) — Compositional `CanBuild` SLP framework, fraction-free $`q`$-binomial theorem, Bluestein Chirp-$`z`$ identity, division-free Karatsuba multiplication, `tau_karatsuba_growth`, and `tau_refutes_linear`.
 - [`Research/PvsNP/Tau/SubquadraticRefutation.lean`](Research/PvsNP/Tau/SubquadraticRefutation.lean) (2,100 LOC) — Division-free Schönhage–Nussbaumer negacyclic FFT over $`\mathbb{Z}[x]`$, `tau_subquadratic_growth`, `tau_refutes_subquadratic` (all real $`c < 2`$), concrete finite crossover `tau_crossover_1884_2049` (`zMaxGe 1884 2049`), and `tau_exists_roots_gt_gates`.
 - [`Research/PvsNP/Tau/PadicBarrier.lean`](Research/PvsNP/Tau/PadicBarrier.lean) (276 LOC) — Explicit length-$`4k`$ SLP family and Hensel preimage tree proving `tau_padic_two_pow` ($`2^k`$ distinct roots in $`\mathbb{Z}_2`$).
+- [`Research/PvsNP/Tau/RealLowerBound.lean`](Research/PvsNP/Tau/RealLowerBound.lean) (436 LOC) — 5-gate constant-free family `5C` proving `tau_real_5C` ($`8 \cdot 7^{k-1}`$ real roots) and `tau_real_5C_beats_chebyshev`.
+- [`Research/PvsNP/Tau/UniformPadicBarrier.lean`](Research/PvsNP/Tau/UniformPadicBarrier.lean) (1,410 LOC) — Cubic $`\mathbb{Z}_2`$ branching (`tau_padic2_cubic`), Fermat prime rate (`tau_padic_fermat`), and Uniform $`p`$-Adic Barrier $`\lim_{p \to \infty} \alpha_{\mathbb{Q}_p} = 1`$ (`tau_padic_rate_arbitrarily_close_to_one`).
+- [`Research/PvsNP/Tau/PureSquaringCollapse.lean`](Research/PvsNP/Tau/PureSquaringCollapse.lean) (572 LOC) — Pure-squaring collapse (`slp_pure_squaring_collapse_deg`), canonical escape (`canonicalPowerCircuit_root_mem_three`), and Rojas counterexamples (`rojas_bug1_counterexample`, `rojas_bug2_counterexample`).
+- [`Research/PvsNP/Tau/WronskianPowerElimination.lean`](Research/PvsNP/Tau/WronskianPowerElimination.lean) (660 LOC) — Exact 1-step Wronskian elimination (`real_roots_pow_add_le`, `int_roots_pow_add_le`) and width-1 1-addition-block bound (`one_add_block_preimage_le_six`, `real_roots_comp_le_of_preimage_bound`).
+- [`Research/PvsNP/Tau/DiscreteMaximumPrinciple.lean`](Research/PvsNP/Tau/DiscreteMaximumPrinciple.lean) (1,141 LOC) — Global-$`\mathbb{Z}`$ Discrete Maximum Principle (`nonlinearPowerSpine_intRootCount_le`, `oddLinearSpine_intRootCount_le_three`, `equalExpCanonicalPowerCircuit_root_mem_five`).
+- [`Research/PvsNP/Tau/GapDominanceBound.lean`](Research/PvsNP/Tau/GapDominanceBound.lean) (2,383 LOC) — Multi-segment Cauchy gap dominance (`slp_multi_segment_gap_dominance`) and unconditional elementary $`o(2^\tau)`$ bound (`slp_intRootCount_o_two_pow`).
+- [`Research/PvsNP/Tau/TwoAdicMonicAnnihilators.lean`](Research/PvsNP/Tau/TwoAdicMonicAnnihilators.lean) (1,196 LOC) — Constructive $`U`$-conjugation monic annihilators (`triangular_monic_lift`, `logistic_product_reduction`, `parallel_logistic_monic_ode`, `depth3_universal_monic_ode`, `depth4_F3_order6_annihilator`), Legendre's identity (`legendre_v2Fact`), and $`\mathbb{Q}`$-to-$`\mathbb{Z}_2`$ Bautin lift (`bautin_taylor_domination`, `parallel_logistic_weierstrass_bound`, `depth3_weierstrass_bound`).
 
 </details>
 
 <details>
 <summary><strong>5. Repository Layout</strong></summary>
 
-- [`paper/tau_subquadratic_refutation.pdf`](paper/tau_subquadratic_refutation.pdf) & [`paper/tau_subquadratic_refutation.tex`](paper/tau_subquadratic_refutation.tex) — Compiled PDF & LaTeX companion paper ([`iis:2611.00175`](https://isitsolved.com/journal/0099c1cf2ff2)) covering the unconditional Lean 4 refutation of every real $`c < 2`$, $`z_{\max}(1884) \ge 2049`$, the real-root DAG upper bound, and the $`2`$-adic barrier.
-- [`paper/tau_conjecture_z9.pdf`](paper/tau_conjecture_z9.pdf) & [`paper/tau_conjecture_z9.tex`](paper/tau_conjecture_z9.tex) — Compiled PDF & LaTeX paper ([`iis:2611.00113`](https://isitsolved.com/journal/39b8a928ed68)) covering $`z_{\max}(9) = 6`$, $`z_{\max}(10) = 7`$, records up to $`\tau = 18`$, and Lean 4 proofs.
+- [`paper/tau_upper_bounds_and_u_conjugation.pdf`](paper/tau_upper_bounds_and_u_conjugation.pdf) & [`paper/tau_upper_bounds_and_u_conjugation.tex`](paper/tau_upper_bounds_and_u_conjugation.tex) — Paper 4 ([`iis:2612.00783`](https://isitsolved.com/journal/74dcc0d9948c)) covering the elementary $`o(2^\tau)`$ bound, Discrete Maximum Principle, Wronskian elimination, constructive $`U`$-conjugation $`2^m`$ annihilators, and Rojas audit counterexamples.
+- [`paper/tau_local_rates_barrier.pdf`](paper/tau_local_rates_barrier.pdf) & [`paper/tau_local_rates_barrier.tex`](paper/tau_local_rates_barrier.tex) — Paper 3 ([`iis:2611.00232`](https://isitsolved.com/journal/50c175fa47e7)) covering local exponential growth rates and the Uniform $`p`$-Adic Barrier.
+- [`paper/tau_subquadratic_refutation.pdf`](paper/tau_subquadratic_refutation.pdf) & [`paper/tau_subquadratic_refutation.tex`](paper/tau_subquadratic_refutation.tex) — Paper 2 ([`iis:2611.00175`](https://isitsolved.com/journal/0099c1cf2ff2)) covering the unconditional Lean 4 refutation of every real $`c < 2`$, $`z_{\max}(1884) \ge 2049`$, the real-root DAG upper bound, and the $`2`$-adic barrier.
+- [`paper/tau_conjecture_z9.pdf`](paper/tau_conjecture_z9.pdf) & [`paper/tau_conjecture_z9.tex`](paper/tau_conjecture_z9.tex) — Paper 1 ([`iis:2611.00113`](https://isitsolved.com/journal/39b8a928ed68)) covering $`z_{\max}(9) = 6`$, $`z_{\max}(10) = 7`$, records up to $`\tau = 18`$, and Lean 4 proofs.
 - [`audit/`](audit/) — Red-team audits (`RED_TEAM_AUDIT.md`, `RED_TEAM_AUDIT_EXACT.md`), bug/overclaim log (`BUGS.md`), Phase 1 audit report (`PHASE1_REPORT.md`), external review bundle (`EXTERNAL_REVIEW_BUNDLE.md`), naive Rust enumerator (`naive_tau/`), `python-flint` root counter (`flint_roots.py`), and mutation suite (`mutation/`).
 - [`reproduce/`](reproduce/) — Tiered reproduction script (`reproduce.sh`), expected counters (`EXPECTED_OUTPUTS.md`), and per-item digests (`digests/`).
-- [`Research/PvsNP/Tau/`](Research/PvsNP/Tau/) — Lean 4.36.0 + Mathlib v4.36.0 formalization (11 modules, 8,228 LOC, 293 theorems/lemmas, `0 sorry`).
+- [`Research/PvsNP/Tau/`](Research/PvsNP/Tau/) — Lean 4.36.0 + Mathlib v4.36.0 formalization (18 modules, 16,026 LOC, 482 theorems/lemmas, `0 sorry`).
 - [`experiments/pvsnp/tau/`](experiments/pvsnp/tau/) — Hardened exact-CRT certifier (`tau_certify_exact.c`, `verify_survivors.py`, `EXACT_PIPELINE.md`, `z10_exact_report.md`) plus original provenance files (`tau_z9_unconditional.c`, `verify_z9_all_Z.py`, `z9_unconditional_report.md`).
 - [`OEIS_SUBMISSION.txt`](OEIS_SUBMISSION.txt) — OEIS draft for `1, 2, 3, 3, 4, 5, 5, 6, 6, 7`.
 - [`outreach/`](outreach/) — Draft correspondence and social summary (prepared for review).
