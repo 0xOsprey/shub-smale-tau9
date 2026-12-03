@@ -1,0 +1,273 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\emergencystretch=1.5em
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\code}[1]{\texttt{\def\_{\textunderscore\allowbreak}#1}}
+\newcommand{\zmax}{z_{\max}}
+
+\title{Pure-$\Z$ Algebraic $L_2$-Reflection ($\tau \cdot z_{\Z}(P) \le 3 \cdot 2^\tau$), Well-Spaced $2^{|B|+1}$ SLPs, Exact $A \le 2$ Bounds, and Slope-$\theta < 1$ Bautin Lifts for Smale's 4th Problem (with Lean~4 Formalization)}
+
+\author{0xOsprey}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a constant-free, division-free straight-line program (SLP) $P : \code{SLP}\;\tau$ of length $\tau$ over $\{+, -, \times\}$ starting from $\{1, x\}$ computing a nonzero polynomial $f \in \Z[x]$, let $z_{\Z}(f)$ denote its number of distinct integer roots and $\zmax(\tau) := \max_{\tau(f) \le \tau,\, f \neq 0} z_{\Z}(f)$. In our companion paper~\code{iis:2612.00783} (Paper~4; Lean~4 Receipt~\code{9d09c845fe4e} \code{ACCEPTED}), we proved an unconditional elementary $o(2^\tau)$ bound $\tau \cdot z_{\Z}(P)^{28} \le 2^{40} \cdot 2^{28\tau}$ together with a Global-$\Z$ Discrete Maximum Principle and constructive $U$-conjugation monic annihilators ($D_0 = 1$).
+
+In this paper we prove and completely machine-verify in Lean~4.36.0 ($3{,}596$ lines across four new modules, $80$ theorems and lemmas, zero \code{sorryAx}, zero \code{native\_decide}, strictly the three standard axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}; Independent Lean~4 Receipt~\code{0cbb2899ff71}, commit~\code{6ea2b9e}) four structural advances on the upper-bound frontier of Smale's 4th Problem (\code{IIS-O-1205}), alongside an exact analytic map of the remaining global obstructions:
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+  \item \textbf{Pure-$\Z$ Algebraic $L_2$-Reflection Bound (\code{L2ReflectionBound.lean}):} Using the three-line algebraic identity $\|f(X)(X - r)\|_2^2 = \|f(X)(1 - rX)\|_2^2$, reflecting every integer root with $|r| \ge 2$ proves unconditionally with \emph{zero} real analysis and \emph{zero} logarithms that
+  \[
+    \tau \cdot z_{\Z}(P) \;\le\; 3 \cdot 2^\tau
+    \qquad\text{and}\qquad
+    (\tau - t_0) \cdot z_{\Z}(P) \;\le\; 3 \cdot 2^{\tau - t_0}
+  \]
+  (\code{slp\_intRootCount\_l2\_reflection}, \code{slp\_intRootCount\_l2\_reflection\_shifted}), where $t_0 = P.\code{mulPrefixLen}$ is the leading multiplication-only prefix length. This sharpens Paper~4's $2^\tau / \tau^{1/28}$ by $28\times$ in the $\tau$-exponent, and we show via $Q_z(x) = \prod_{|j|\le z/2}(x - j)$ that $\Theta(2^\tau/\tau)$ is the \emph{exact information-theoretic ceiling} of all global degree, height, $L_1$/$L_2$/Mahler-measure, and discriminant bounds.
+  \item \textbf{Well-Spaced General $\{+, -, \times\}$ SLPs (\code{WellSpacedSLPs.lean}):} For any nonzero DAG $P : \code{SLP}\;\tau$ admitting a well-spaced list $L$ of untapped top-degree pure-squaring segments ($R_r \le 1$, $g_0 \ge 2a_0 + 6$, $g_r \ge 5$, each trailing gate reading wire $b_r + 1$), we prove the wire-level inductive bound
+  \[
+    z_{\Z}(P) \;\le\; 3 \cdot 2^{a_0 + m_{\mathrm{mul}}}
+    \qquad\text{(\code{slp\_well\_spaced\_mul\_bound})},
+  \]
+  where $m_{\mathrm{mul}}$ counts \emph{only} isolated non-squaring multiplications $U_r \cdot w_u$ ($u < a_r + 2$). In particular, well-spaced additions, subtractions, and pure squarings are completely free ($a_0 = m_{\mathrm{mul}} = 0 \implies z_{\Z}(P) \le 3$ for arbitrarily many $\{+, -\}$ gates and arbitrary DAG taps, \code{slp\_well\_spaced\_add\_only\_le\_three}), and when $a_0 = 0$ every well-spaced general $\{+, -, \times\}$ SLP satisfies $z_{\Z}(P) \le 2^{|B| + 1}$ (\code{slp\_well\_spaced\_intRootCount\_le}), beating Khovanskii's $2^{O(|B|^2)}$ to single-exponential over $\Z$.
+  \item \textbf{Exact Additive Complexity $A \le 2$ \& Sharp $A = 3$ Witness (\code{AddComplexityBound.lean}):} Every nonzero constant-free SLP with $A = P.\code{addSubCount} \le 2$ addition/subtraction gates and \emph{arbitrarily many} multiplications (zero spacing or exponent restrictions) satisfies $z_{\Z}(P) \le 3$ (\code{slp\_addSubCount\_le\_two\_roots}). At $A = 3$, an explicit $6$-gate witness computes $x((x^2 - 2)^2 - x^2)$ with $5$ distinct integer roots $\{-2, -1, 0, 1, 2\}$ (\code{addThreeFiveWitness\_five\_roots}); we also record the analytic Zsigmondy proof that $z_{\Z}(P) \le 5$ is sharp for all $A = 3$ constant-free SLPs.
+  \item \textbf{Slope-$\theta < 1$ Bautin Lift \& Depth-$4$ $w_3$-Elimination (\code{TwoAdicBautinExtensions.lean}):} We generalize Paper~4's $D_0 = 1$ $\Q$-to-$\Z_2$ Bautin lift to arbitrary rational denominator slope $\theta = p/q < 1$ ($v_2(D_n) \le \theta n$) with zero subdisk splitting (\code{bautin\_taylor\_domination\_slope}), prove the exact Depth-$4$ $w_3$-elimination identity $\mathcal{L}_3^{(4)}(g) = w_3 \cdot \mathcal{L}_3^{+\alpha_3}(g)$ with $H_{F_3} = p_3 H_1 + q_3 H_{F_2}$ (\code{depth4\_w3\_elimination}), and prove an exact order-$3$, $D_0 = 1$ universal identity for $1 + w_2^D$ for all $D \in \N$ (\code{depth3\_one\_add\_w2\_pow\_order3}).
+\end{enumerate}
+This paper does \textbf{not} prove $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ for all constant-free SLPs, nor does it resolve the full Shub--Smale $\tau$-conjecture ($c \ge 2$) or $\mathrm{P}$ vs $\mathrm{NP}$. Developed with AI assistance (Antigravity Harness + Gemini~4 Neon) and machine-verified in Lean~4.36.0.
+\end{abstract}
+
+\section{Introduction and Relationship to Papers 1--4}
+
+Across our companion papers~\code{iis:2611.00113}~\cite{Paper1}, \code{iis:2611.00175}~\cite{Paper2}, \code{iis:2611.00232}~\cite{Paper3}, and~\code{iis:2612.00783}~\cite{Paper4} on Smale's 4th Problem (\code{IIS-O-1205}~\cite{ShubSmale1995}), we determined $\zmax(1 \dots 10) = (1, 2, 3, 3, 4, 5, 5, 6, 6, 7)$, refuted every sub-quadratic exponent $c < 2$ in Lean~4, proved the Uniform $p$-Adic Barrier $\lim_{p\to\infty} \alpha_{\Q_p} = 1$, and established the first machine-verified unconditional elementary $o(2^\tau)$ bound $\tau \cdot z_{\Z}(P)^{28} \le 2^{40} \cdot 2^{28\tau}$ alongside a Global-$\Z$ Discrete Maximum Principle and constructive $U$-conjugation $2^m$ monic annihilators over $\Q_2$.
+
+In this fifth paper, we tighten both the global-$\Z$ and $2$-adic upper-bound tracks in Lean~4.36.0 while isolating the exact obstructions that separate current methods from an unconditional exponential-base bound $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ (``Moonshot~A''). Table~\ref{tab:paper5-summary} summarizes the four new Lean-verified modules alongside the key analytic results proved outside Lean.
+
+\begin{table}[h]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+Result / Regime & Bound / Identity & Lean~4 Module / Status & Receipt \\
+\midrule
+All constant-free SLPs & $\tau \cdot z_{\Z}(P) \le 3 \cdot 2^\tau$; $(\tau - t_0) z_{\Z}(P) \le 3 \cdot 2^{\tau - t_0}$ & \code{L2ReflectionBound.lean} ($881$ LOC, $28$ decls) & \code{0cbb2899ff71} \\
+Well-spaced $\{+, -, \times\}$ SLPs & $z_{\Z}(P) \le 3 \cdot 2^{a_0 + m_{\mathrm{mul}}}$; $a_0 = 0 \implies z_{\Z}(P) \le 2^{|B|+1}$ & \code{WellSpacedSLPs.lean} ($1{,}633$ LOC, $37$ decls) & \code{0cbb2899ff71} \\
+Well-spaced $\{+, -\}$ + squarings & $z_{\Z}(P) \le 3$ (arbitrarily many $\{+, -\}$ gates \& taps) & \code{WellSpacedSLPs.lean} & \code{0cbb2899ff71} \\
+Exact additive complexity $A \le 2$ & $z_{\Z}(P) \le 3$ (arbitrarily many $\times$, no spacing) & \code{AddComplexityBound.lean} ($853$ LOC, $12$ decls) & \code{0cbb2899ff71} \\
+Sharp $A = 3$ witness & $6$-gate SLP, $A = 3$, $5$ integer roots $\{-2..2\}$ & \code{AddComplexityBound.lean} & \code{0cbb2899ff71} \\
+Slope-$\theta < 1$ Bautin lift & $w_1(F) \le B + \lfloor \frac{q\lfloor\log_2(B+1)\rfloor}{q-p}\rfloor$ ($0$ splitting) & \code{TwoAdicBautinExtensions.lean} ($229$ LOC, $3$ decls) & \code{0cbb2899ff71} \\
+Depth-$4$ $w_3$-elim \& $1 + w_2^D$ & $\mathcal{L}_3^{(4)}(g) = w_3 \mathcal{L}_3^{+\alpha_3}(g)$; order-$3$ $D_0=1$ for $1+w_2^D$ & \code{TwoAdicBautinExtensions.lean} & \code{0cbb2899ff71} \\
+Global height/Mahler/$\Delta$ ceiling & $Q_z(x) = \prod_{|j|\le z/2}(x-j)$ matches $\Theta(2^\tau/\tau)$ & Analytic (Section~\ref{sec:l2}) & Paper proof \\
+Exact $A = 3$ upper bound & $z_{\Z}(P) \le 5$ (sharp, via Zsigmondy 1892) & Analytic (Section~\ref{sec:add}) & Paper proof \\
+Exact obstructions ($\Z$ \& $\Q_2$) & LTE level-$3$, prod-DMP, Frob-Smith, pole radius, $E=2$ & Analytic + Verified Python (Section~\ref{sec:obstructions}) & Paper proof \\
+\bottomrule
+\end{tabularx}
+\caption{Summary of new Lean~4.36.0 modules ($3{,}596$ LOC, $80$ theorems/lemmas, $0$ \code{sorry}, standard axioms only) and analytic results in Paper~5.}
+\label{tab:paper5-summary}
+\end{table}
+
+\section{Pure-$\Z$ Algebraic $L_2$-Reflection and the $\Theta(2^\tau/\tau)$ Ceiling}
+\label{sec:l2}
+
+For $f = \sum_{j=0}^d c_j X^j \in \Z[X]$, define its squared $\ell_2$-norm $\|f\|_2^2 := \sum_{j=0}^d c_j^2$ (\code{l2Sq}) and its $\ell_1$-norm $\|f\|_1 := \sum_{j=0}^d |c_j|$ (\code{l1Norm}). Notice that $\|f\|_2^2 \le \|f\|_1^2$, and for every constant-free SLP $P : \code{SLP}\;\tau$ an immediate induction on $\tau$ gives $\|P.\code{evalPoly}\|_1 \le 2^{2^{\tau - 1}}$ (and $\|P.\code{evalPoly}\|_1 \le 2^{2^{\tau - t_0 - 1}}$ when the first $t_0 = P.\code{mulPrefixLen}$ gates are all multiplications, since multiplication-only gates compute pure monomials $X^e$ with $\|X^e\|_1 = 1$).
+
+The key algebraic ingredient is a completely elementary identity requiring neither complex analysis nor Jensen's formula:
+
+\begin{lemma}[Algebraic $L_2$-Reflection; Lean~4: \code{l2Sq\_mul\_X\_sub\_eq\_one\_sub\_mul\_X}]
+\label{lem:l2-reflect}
+For every $f \in \Z[X]$ and every $r \in \Z$,
+\[
+  \|f(X)\cdot (X - r)\|_2^2 \;=\; \|f(X)\cdot (1 - r X)\|_2^2.
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding the coefficients of $f(X)(X - r)$ and $f(X)(1 - rX)$ shows that both squared $\ell_2$-norms equal $(1 + r^2)\sum_{k \ge 0} c_k^2 - 2r \sum_{k \ge 0} c_k c_{k+1}$, where $c_k = [X^k]f(X)$.
+\end{proof}
+
+Applying Lemma~\ref{lem:l2-reflect} inductively to all distinct nonzero integer roots $S \subseteq \Z \setminus \{0\}$ of a nonzero polynomial $f \in \Z[X]$ lets us write $f(X) = Q(X) \prod_{r \in S} (X - r)$ with $Q \in \Z[X] \setminus \{0\}$ and define the reflected polynomial $f^*(X) := Q(X) \prod_{r \in S} (1 - r X)$, which preserves $\|f^*\|_2^2 = \|f\|_2^2$ while having leading coefficient $Q_{\mathrm{lead}} \cdot \prod_{r \in S} (-r)$. Since $|Q_{\mathrm{lead}}| \ge 1$, the squared leading coefficient of $f^*$ is at most $\|f^*\|_2^2 = \|f\|_2^2 \le \|f\|_1^2$, giving:
+
+\begin{proposition}[Product of Nonzero Integer Roots; Lean~4: \code{prod\_natAbs\_roots\_le\_l1Norm}]
+\label{prop:prod-roots}
+For every nonzero $f \in \Z[X]$ and any finite set $S$ of distinct nonzero integer roots of $f$,
+\[
+  \prod_{r \in S} |r| \;\le\; \|f\|_1.
+\]
+\end{proposition}
+
+Now let $z = z_{\Z}(P)$. At most $3$ integer roots lie in $\{-1, 0, 1\}$, and at most $2$ roots share any given positive absolute value $m \ge 1$. Pairing the remaining $z - 3$ roots into symmetric pairs $\pm 2, \pm 3, \dots$ and using the elementary inequality $(k!)^2 \ge k^k$ (proved by pairing $j(k + 1 - j) \ge k$) yields a completely elementary, logarithm-free proof of:
+
+\begin{theorem}[Pure-$\Z$ $L_2$-Reflection Bound; Lean~4: \code{slp\_intRootCount\_l2\_reflection}, \code{slp\_intRootCount\_l2\_reflection\_shifted}]
+\label{thm:l2-bound}
+For every $\tau \in \N$ and every constant-free $P : \code{SLP}\;\tau$ with $P.\code{evalPoly} \neq 0$,
+\[
+  \tau \cdot z_{\Z}(P) \;\le\; 3 \cdot 2^\tau,
+  \qquad\text{and}\qquad
+  (\tau - P.\code{mulPrefixLen}) \cdot z_{\Z}(P) \;\le\; 3 \cdot 2^{\tau - P.\code{mulPrefixLen}}.
+\]
+\end{theorem}
+
+Theorem~\ref{thm:l2-bound} improves the $\tau$-exponent in Paper~4's \code{slp\_intRootCount\_o\_two\_pow} ($\tau^{1/28}$) by a factor of $28\times$ with a proof that is nearly $3\times$ shorter ($881$ vs $2{,}383$ LOC). Asymptotically, the same reflection bound gives $z_{\Z}(P) \le (\frac{1}{2} + o(1)) \frac{2^\tau}{\tau}$ via Stirling's approximation.
+
+\begin{remark}[Information-Theoretic Ceiling at $\Theta(2^\tau/\tau)$ --- Analytic]
+\label{rem:ceiling}
+Theorem~\ref{thm:l2-bound} is optimal up to a multiplicative constant among \emph{all} bounds that use only the degree, coefficient height ($\ell_1$/$\ell_2$/$\ell_\infty$), Mahler measure, or discriminant of an SLP polynomial. Indeed, for $z = 2m + 1$ with $m = \lfloor 2^{\tau - 2}/\tau \rfloor$, the polynomial $Q_z(x) = x \prod_{j=1}^m (x^2 - j^2) \in \Z[x]$ has $z = \Theta(2^\tau/\tau)$ distinct integer roots yet satisfies $\deg(Q_z) = z \ll 2^\tau$, $\log_2 \|Q_z\|_1 = \sum_{j=1}^m \log_2(1 + j^2) = 2m \log_2(m/e) + O(\log m) < 2^{\tau - 1}$ (strictly below the SLP $\ell_1$ envelope $2^{2^{\tau-1}}$), and $\log_2 |\Delta(Q_z)| \ll 2^{2\tau}$. Breaking $O(2^\tau/\tau)$ therefore \emph{must} exploit circuit structure beyond global polynomial invariants.
+\end{remark}
+
+\section{Well-Spaced General $\{+, -, \times\}$ SLPs: $3 \cdot 2^{a_0 + m_{\mathrm{mul}}}$ and $2^{|B|+1}$}
+\label{sec:well-spaced}
+
+Paper~4's \code{GapDominanceBound.lean} introduced \emph{untapped top-degree pure-squaring segments} $[a_r, b_r)$ (\code{UntappedSeg}) and formal substitution $F_r(x, T) \in (\Z[X])[T]$ (\code{evalFormalT}), where $T$ stands for the segment output $U_r = w_r^{2^{g_r}}$ ($g_r = b_r - a_r$). In \code{WellSpacedSLPs.lean}, we first extract the reusable multi-segment root-set cover (\code{slp\_gap\_dominance\_root\_cover}): whenever $1 \le \deg_T(F_{q-1})$, every $F_r$ has $\deg_T(F_r) \ge 1$ and
+\begin{align*}
+  \code{intRootSet}(P.\code{evalPoly})
+  \;\subseteq\;&
+  \left(\bigcup_{r=0}^{q-1} \code{intRootSet}\big(\mathrm{lc}_T(F_r)\big)\right) \\
+  &\cup \code{intRootSet}(w_0 - 1) \cup \code{intRootSet}(w_0) \cup \code{intRootSet}(w_0 + 1).
+\end{align*}
+
+We say that an ordered nonempty list $L = ([a_0, b_0), \dots, [a_{q-1}, b_{q-1}))$ of untapped pure-squaring segments of $P : \code{SLP}\;\tau$ is \emph{well-spaced} (\code{WellSpacedSegs P L}) if:
+\begin{enumerate}[label=(\roman*),leftmargin=1.8em]
+  \item every inter-segment and trailing gap has at most $1$ gate ($a_{i+1} \le b_i + 1$, $\tau \le b_{q-1} + 1$);
+  \item the pure-squaring runs satisfy $g_0 \ge 2 a_0 + 6$ and $g_i \ge 5$ for all $i \ge 1$; and
+  \item whenever an isolated gate exists at $b_i < \code{segNextC}\;L\;i$, it actively reads the segment output wire $b_i + 1$ (excluding dead pure-squaring chains).
+\end{enumerate}
+
+The crucial new observation (\code{evalFormalT\_leadingCoeff\_of\_step\_le\_one}) is an exact classification of $\mathrm{lc}_T(F_r)$ whenever the gap has length $\le 1$:
+\begin{itemize}[leftmargin=1.5em]
+  \item If gate $b_r$ is an addition, subtraction, or pure squaring ($T \pm C(p)$, $C(p) \pm T$, $T + T = 2T$, $T^2$), or if there is no gate ($F_r = T$), then $\mathrm{lc}_T(F_r) \in \{-1, 1, 2\}$, so $\code{intRootSet}(\mathrm{lc}_T(F_r)) = \emptyset$!
+  \item Only if gate $b_r$ is an \emph{isolated non-squaring multiplication} $T \cdot C(w_u)$ or $C(w_u) \cdot T$ with an earlier wire $u < a_r + 2$ (\code{segIsNonSqMul}) can $\mathrm{lc}_T(F_r)$ vanish at an integer, and in that case $\mathrm{lc}_T(F_r) = P.\code{evalWire}\;u$ is a single wire from stage $r$ (and gate $b_r$ has distinct inputs, so it is strictly a non-top-squaring gate).
+\end{itemize}
+
+Applying \code{slp\_gap\_dominance\_root\_cover} inductively to every prefix $P.\code{prefix}\;(b_r + 1)$ and summing via the telescoping identity $1 + \sum_{j < n,\, p(j)} 2^{|\{i < j : p(i)\}|} = 2^{|\{i < n : p(i)\}|}$ (\code{one\_add\_sum\_two\_pow\_filter}) yields a wire-level bound (\code{slp\_well\_spaced\_wire\_bound}) and three headline corollaries:
+
+\begin{theorem}[Well-Spaced General $\{+, -, \times\}$ SLPs; Lean~4: \code{slp\_well\_spaced\_mul\_bound}, \code{slp\_well\_spaced\_add\_only\_le\_three}, \code{slp\_well\_spaced\_intRootCount\_le}]
+\label{thm:well-spaced}
+Let $P : \code{SLP}\;\tau$ satisfy $P.\code{evalPoly} \neq 0$ and admit $L$ with \code{WellSpacedSegs P L}. Let $a_0 = L[0].a$ and let $m_{\mathrm{mul}} = \code{nonSqMulCount}\;P\;L\;L.\code{length}$ count the isolated non-squaring multiplications. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item $z_{\Z}(P) \;\le\; 3 \cdot 2^{a_0 + m_{\mathrm{mul}}}$.
+  \item If $a_0 = 0$ and $m_{\mathrm{mul}} = 0$ (arbitrarily many well-spaced additions, subtractions, pure squarings, and arbitrary DAG taps to earlier wires), then $z_{\Z}(P) \;\le\; 3$.
+  \item If $a_0 = 0$, then $z_{\Z}(P) \;\le\; 2^{|B| + 1}$, where $|B| = P.\code{nonTopSqCount}$ counts all non-(top-degree pure-squaring) gates.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch of (c) from (a)]
+If $P.\code{addSubCount} = 0$, then $P.\code{evalPoly} = X^e$, so $z_{\Z}(P) \le 1 \le 2^{|B|+1}$. Otherwise, $P$ contains at least one $\{+, -\}$ gate, which is disjoint from all $m_{\mathrm{mul}}$ isolated non-squaring $\times$ gates (each of which is also non-top-squaring and strictly distinct because the segments in $L$ are ordered). Hence $m_{\mathrm{mul}} + 1 \le |B|$, so $z_{\Z}(P) \le 3 \cdot 2^{m_{\mathrm{mul}}} \le 4 \cdot 2^{m_{\mathrm{mul}}} = 2^{m_{\mathrm{mul}} + 2} \le 2^{|B| + 1}$.
+\end{proof}
+
+Theorem~\ref{thm:well-spaced}(c) beats Khovanskii's fewnomial bound $2^{O(|B|^2)}$ to single-exponential $2^{|B|+1}$ over $\Z$ for all well-spaced general $\{+, -, \times\}$ DAGs, while part~(b) extends Paper~4's canonical escape theorem (\code{canonicalPowerCircuit\_root\_mem\_three}) to general well-spaced SLPs with arbitrary DAG taps.
+
+\section{Exact Additive Complexity $A \le 2$ ($\le 3$) and Sharp $A = 3$ ($= 5$)}
+\label{sec:add}
+
+Let $A(P) := P.\code{addSubCount}$ denote the number of $+$ and $-$ gates in $P : \code{SLP}\;\tau$, with \emph{no} restriction on the number of $\times$ gates, wire reuse, or gate spacing.
+
+\begin{theorem}[Exact $A \le 2$ Bound \& Sharp $A = 3$ Witness; Lean~4: \code{slp\_addSubCount\_le\_one\_roots}, \code{slp\_addSubCount\_le\_two\_roots}, \code{addThreeFiveWitness\_five\_roots}]
+\label{thm:add-complexity}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item Every nonzero constant-free $P : \code{SLP}\;\tau$ with $A(P) \le 2$ (and arbitrarily many multiplications) satisfies $z_{\Z}(P) \le 3$.
+  \item At $A = 3$, the explicit length-$6$ constant-free SLP \code{addThreeFiveWitness} has $A = 3$ and computes $x\big((x^2 - 2)^2 - x^2\big) = x(x^2 - 1)(x^2 - 4)$, achieving $5$ distinct integer roots $\{-2, -1, 0, 1, 2\}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof structure in \code{AddComplexityBound.lean}]
+By induction on $\tau$, at $A = 0$ every wire is $X^e$. At $A = 1$, factoring out the smaller exponent at the unique $\pm$ gate shows every wire is $0$ or $\pm X^a (X^d + \sigma)^b$ ($\sigma \in \{\pm 1\}$), forcing all roots into $\{-1, 0, 1\}$. At $A = 2$, every wire is $0$ or $\pm X^a w_1^b y_2^c$ where $w_1 = X^d + \sigma$ and $y_2 = s_1 X^{a_1} w_1^{b_1} + s_2 X^{a_2} w_1^{b_2}$ ($s_1, s_2 \in \{\pm 1\}$). When $d = 0$ and $\sigma = 1$ ($w_1 = 2$), $|z|^{a_1} 2^{b_1} = |z|^{a_2} 2^{b_2}$ uniquely fixes $|z|$ for every nonzero root, putting all roots into $\{-x_0, 0, x_0\}$. When $d \ge 1$, $\gcd(|x|, |x^d + \sigma|) = 1$ forces either $(a_1 = a_2, d = 1)$ (roots in $\{0, -\sigma, -2\sigma\}$) or $|x| = 1$ (roots in $\{-1, 0, 1\}$).
+\end{proof}
+
+\begin{remark}[Sharp $A = 3$ Upper Bound $z_{\Z}(P) \le 5$ --- Analytic via Zsigmondy 1892]
+\label{rem:a3-sharp}
+Analytically (outside Lean, since Zsigmondy's 1892 primitive prime divisor theorem is not in Mathlib), the witness in Theorem~\ref{thm:add-complexity}(b) is sharp: every nonzero constant-free SLP with $A = 3$ satisfies $z_{\Z}(P) \le 5$. Indeed, in Case~1 ($w_1 = X^d + \sigma$, $d \ge 1$), the three terms of the third addition yield an $S$-unit / coprime-power equation in pairwise coprime integers $(|x|, |w_1|, |y_2|)$ where primitive prime divisors of $a^n \pm b^n$ (Zsigmondy 1892) force all nonzero roots into at most $4$ values (e.g., $\{\pm 1, \pm 2\}$); in Case~2 ($w_1 = 2$), the reduced equation is $|x|^a \pm 2^b = \pm 2^c$ or $|x|^a \pm 2^b |x|^d = \pm 2^c$, whose solutions give at most $5$ integer roots (achieved at $\{-2, -1, 0, 1, 2\}$). Note the sharp contrast across rings: at $A = 3$, constant-free SLPs achieve $5$ roots over $\Z$ versus $8$ with free integer constants and $13$ over $\R$.
+\end{remark}
+
+\section{Slope-$\theta < 1$ Bautin Lift and Depth-$4$ $w_3$-Elimination}
+\label{sec:bautin-ext}
+
+In Paper~4 (\code{TwoAdicMonicAnnihilators.lean}), we proved the $\Q$-to-$\Z_2$ Bautin Taylor Domination theorem (\code{bautin\_taylor\_domination}) for $D_0 = 1$ monic ODEs: if $v_2(n! \, a_n) \ge \min_{j \le B} v_2(j! \, a_j)$ for all $n > B$, then $w_1(F) \le B + \lfloor \log_2(B + 1) \rfloor$. In \code{TwoAdicBautinExtensions.lean}, we prove three extensions with zero \code{sorry} and zero \code{Classical.choice} on the algebraic identities:
+
+\begin{theorem}[Slope-$\theta < 1$ Bautin Lift \& Depth-$4$ $w_3$-Elimination; Lean~4: \code{bautin\_taylor\_domination\_slope}, \code{depth4\_w3\_elimination}, \code{depth3\_one\_add\_w2\_pow\_order3}]
+\label{thm:bautin-ext}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=1.8em]
+  \item \textbf{Rational-Slope $\theta < 1$ Bautin Lift:} Let $p < q$ ($p, q \in \N$) represent a rational denominator slope $\theta = p/q < 1$, and let $B \in \N$, $K = \lfloor \frac{q \lfloor \log_2(B + 1) \rfloor}{q - p} \rfloor$. If a power series $F(t) = \sum_{n \ge 0} a_n t^n$ with $2$-adic coefficient valuations $v(n) := v_2(a_n)$ satisfies $q \cdot (v(n) + v_2(n!)) + p \cdot n \ge q \cdot (v(j_0) + v_2(j_0!))$ for some $j_0 \le B$ and all $n > B + K$, then $v(n) > v(j_0)$ for every $n > B + K$ (hence $w_1(F) \le B + K$ with \emph{zero} subdisk splitting).
+  \item \textbf{Depth-$4$ $w_3$-Elimination Identity:} Over any commutative differential ring $(R, V)$ with Depth-$4$ logistic generators $V(w_1) = d_1 w_1(1-w_1)$, $V(w_2) = \alpha_2 w_2(1-w_2)$, $V(w_3) = \alpha_3 w_3(1-w_3)$, the $U_3$-shifted Depth-$3$ operator $\mathcal{L}_3^{(4)}$ satisfies identically
+  \[
+    \mathcal{L}_3^{(4)}(g) \;=\; w_3 \cdot \mathcal{L}_3^{+\alpha_3}(g)
+    \qquad (\forall g \in \{1, w_1, F_2\}),
+    \qquad\text{and}\qquad
+    H_{F_3} \;=\; p_3 H_1 + q_3 H_{F_2},
+  \]
+  eliminating the top variable $w_3$ simultaneously from all generators and collapsing the $4$-function Depth-$4$ system $\{1, w_1, F_2, F_3\}$ to a $3$-function system $\{H_1, H_{w_1}, H_{F_2}\}$.
+  \item \textbf{Universal Order-$3$ $D_0 = 1$ Identity for $1 + w_2^D$:} For every $D \in \N$, the explicit monic order-$3$ operator $(V + D \alpha_2 w_2)(V + D \alpha_2 w_2 - D\alpha_2)(V + D \alpha_2 w_2 - D\alpha_2 - d_1)$ annihilates $1 + w_2^D$ identically over $R$ with $D_0 = 1$, independently of $D$.
+\end{enumerate}
+\end{theorem}
+
+\section{Exact Map of Global Obstructions Toward Moonshot~A}
+\label{sec:obstructions}
+
+To guide future work on $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ without repeating dead ends, we document the exact obstructions established analytically and computationally across both tracks:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=1.8em]
+  \item \textbf{Global-$\Z$ Track:}
+  \begin{itemize}[leftmargin=1.4em]
+    \item \emph{Level-$3$ LTE / odd-prime coprimality fails:} $y_1 = x^2 + 1$, $y_2 = y_1^{2^b} - 1 = x^2 q_2(x)$, $y_3 = y_2^{2^c} - x^{2^{c+1}} = x^{2^{c+1}} q_3(x)$ has $q_3(0) = 2^{b \cdot 2^c} - 1$, injecting doubly-exponentially many odd primes with zero non-squaring multiplications and no $1 + 1 = 2$.
+    \item \emph{Product-coupled DMP fails with arbitrary constants $M_r$:} $y_1 = x^4 - 8176$, $y_2 = y_1^4 x^2 - 17734568509440000$ has non-paired same-sign collision $y_1(2) = -8160$, $y_1(8) = -4080$ (roots $\{\pm 2, \pm 8\}$; infinite family verified).
+    \item \emph{Pyramid cascades ($|B| \approx 1.13 \log_2 \tau$):} block hybrid forward-gap + backward-Wronskian cascades.
+  \end{itemize}
+  \item \textbf{Global $2$-Adic Track:}
+  \begin{itemize}[leftmargin=1.4em]
+    \item \emph{Frobenius--Smith $\F_2[\tau]$-renormalization:} unimodular $U(\tau) \in \mathrm{GL}_m(\F_2[\tau])$ lifts to an ideal automorphism, but $\F_2[\tau]$-additivity breaks at Step~1 ($s_1 s_2$ cross-terms), and an explicit lower-triangular singular pencil chain achieves $w_1 = 5 \cdot 2^{m-2} > 2^m$ with exponential saturation depth $v_2 = 7 \cdot 2^{m-2}$ (verified $m = 2 \dots 5$).
+    \item \emph{$2$-adic Jensen / pole-radius collapse:} on equal-valuation no-cancellation disks, pole radii collapse as $r_k = 2^{2^{-(k-1)}} \to 1^+$.
+    \item \emph{Fiber-ring Nullstellensatz vs.\ Universal $D_0 = 1$:} Depth-$3$ Universal admits an order-$5$ monic ODE over $\Q(p_2, q_2)[d_1, w_1, w_2]$, whose exact clearing denominator is $\frac{9}{2} p_2 q_2 (p_2 + q_2)$ ($v_2 \to \infty$), proving Paper~4's order-$6$ $\mathcal{L}_{\mathrm{d3}}$ is \emph{exact minimal} for $D_0 = 1$.
+    \item \emph{Refutation of $\sup \operatorname{ord}_p \Rightarrow \sup w_1$:} $F(s; \lambda) = \lambda^2 + \frac{4^N}{N!} \lambda s^N$ has $\sup \operatorname{ord}_p = 1$ yet $w_1 = N$ at $\lambda = 2^{2N}$ (non-radical $E = 2$). Conversely, empirical Depth-$4$ $\Z_2$-Bautin tests across all $8$ degenerate boundary strata exhibit \code{max\_slope\_drop = +0.000}, and Theorem~\ref{thm:bautin-ext}(a) shows that any effective $\Z_2$-Bautin ideal stabilization with slope $\theta < 1$ and index $B(k) \le 2^{O(k\log k)}$ (improving Novikov--Yakovenko's triple-exponential bound and Binyamini--Novikov's $2^{O(k^{23}\log k)}$~\cite{BinyaminiNovikov2015}) suffices to beat Risler's $2^{\tau - \Theta(\sqrt{\tau})}$ bound.
+  \end{itemize}
+\end{enumerate}
+
+\section{Lean 4.36.0 Verification and Honest Scope}
+
+All four new Lean~4.36.0 modules compile cleanly together with our five Paper~4 modules ($4{,}397$ Lake jobs, $0$ errors, $0$ warnings, $0$ \code{sorry}, $0$ \code{native\_decide}) and pass \code{\#print axioms} verification strictly within \code{[propext, Classical.choice, Quot.sound]} (with \code{depth4\_w3\_elimination} and \code{depth3\_one\_add\_w2\_pow\_order3} using only \code{[propext, Quot.sound]} and \code{addThreeFiveWitness\_addSubCount} using only \code{[propext]}). All five previously \code{ACCEPTED} Paper~4 modules remain bit-for-bit unchanged. The new suite is submitted at commit~\code{6ea2b9e} of \code{0xOsprey/shub-smale-tau9} for Independent Lean~4 Receipt~\code{0cbb2899ff71} ($16$ headline theorems).
+
+\textbf{Honest scope and provenance:} Theorems~\ref{thm:l2-bound}, \ref{thm:well-spaced}, \ref{thm:add-complexity}, and~\ref{thm:bautin-ext} are machine-verified inside Lean~4.36.0; Remarks~\ref{rem:ceiling}, \ref{rem:a3-sharp}, and Section~\ref{sec:obstructions} are analytic/computational results outside Lean. This paper does not prove $\zmax(\tau) \le 2^{(1-\varepsilon)\tau}$ for arbitrary constant-free SLPs or resolve the full Shub--Smale $\tau$-conjecture. Developed with AI assistance (Antigravity Harness + Gemini~4 Neon).
+
+\begin{thebibliography}{9}
+\bibitem{ShubSmale1995}
+M.~Shub and S.~Smale, \emph{On the intractability of Hilbert's Nullstellensatz and an algebraic version of ``$\mathrm{NP} \neq \mathrm{P}$?''}, Duke Math.\ J.\ \textbf{81} (1995), 47--54.
+\bibitem{Risler1985}
+J.-J.~Risler, \emph{Additive complexity and zeros of real polynomials}, SIAM J.\ Comput.\ \textbf{14} (1985), 178--183.
+\bibitem{Zsigmondy1892}
+K.~Zsigmondy, \emph{Zur Theorie der Potenzreste}, Monatsh.\ Math.\ Phys.\ \textbf{3} (1892), 265--284.
+\bibitem{BinyaminiNovikov2015}
+G.~Binyamini and D.~Novikov, \emph{The Yomdin--Gromov algebraic lemma revisited}, Geom.\ Funct.\ Anal.\ \textbf{25} (2015), 1140--1154 (\code{arXiv:1406.5959}).
+\bibitem{Paper1}
+0xOsprey, \emph{Exact certification of $\zmax(9) = 6$ and $\zmax(10) = 7$ for the Shub--Smale $\tau$-conjecture}, \code{iis:2611.00113} (2026); Receipt~\code{31455fc47d7b}, Claim~\code{IIS-C-1773}.
+\bibitem{Paper2}
+0xOsprey, \emph{Unconditional Lean~4 refutation of sub-quadratic exponents $c < 2$ for the Shub--Smale $\tau$-conjecture}, \code{iis:2611.00175} (2026); Receipt~\code{bf489be0b160}, Claim~\code{IIS-C-1778}.
+\bibitem{Paper3}
+0xOsprey, \emph{Local exponential growth rates and a uniform $p$-adic barrier for Smale's 4th Problem}, \code{iis:2611.00232} (2026); Receipt~\code{2349733a3308}, Claim~\code{IIS-C-3238}.
+\bibitem{Paper4}
+0xOsprey, \emph{Elementary $o(2^\tau)$ integer-root bounds, a global Discrete Maximum Principle, and constructive $U$-conjugation $2^m$ annihilators for Smale's 4th Problem}, \code{iis:2612.00783} (2026); Receipt~\code{9d09c845fe4e}, Claim~\code{IIS-C-3239}.
+\end{thebibliography}
+
+\end{document}
