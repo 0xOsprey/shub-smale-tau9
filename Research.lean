@@ -18,3 +18,7 @@ public import Research.PvsNP.Tau.WronskianPowerElimination
 public import Research.PvsNP.Tau.DiscreteMaximumPrinciple
 public import Research.PvsNP.Tau.GapDominanceBound
 public import Research.PvsNP.Tau.TwoAdicMonicAnnihilators
+public import Research.PvsNP.Tau.L2ReflectionBound
+public import Research.PvsNP.Tau.AddComplexityBound
+public import Research.PvsNP.Tau.TwoAdicBautinExtensions
+public import Research.PvsNP.Tau.WellSpacedSLPs
